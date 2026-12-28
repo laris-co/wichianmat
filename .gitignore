@@ -1,0 +1,10 @@
+# made by the scripts, far too big for git
+*.npz
+!adult-bones.npz
+*.blend
+*.blend1
+__pycache__/
+out/
+final/
+first*.png
+game/coat.png

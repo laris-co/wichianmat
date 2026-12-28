@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>วิเชียรมาศ หมุนดูเอง</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: #ece8e0;
+      color: #3b2a24;
+      font:
+        16px/1.5 "Sukhumvit Set",
+        Sarabun,
+        system-ui,
+        sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    #name {
+      position: fixed;
+      left: 20px;
+      top: 16px;
+      pointer-events: none;
+    }
+    #name b {
+      display: block;
+      font-size: 24px;
+      line-height: 1.35;
+    }
+    #bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      justify-content: center;
+      align-items: center;
+    }
+    #bar div,
+    #bar label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #sc {
+      width: min(46vw, 220px);
+      height: 44px;
+      accent-color: #5b3a34;
+    }
+    button,
+    #bar a {
+      font: inherit;
+      color: inherit;
+      background: #fff8;
+      border: 1px solid #7a5a5466;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      box-sizing: border-box;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    [aria-pressed="true"] {
+      background: #5b3a34 !important;
+      color: #fff !important;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #5b3a34;
+      outline-offset: 3px;
+    }
+    @media (max-width: 480px) {
+      #bar {
+        gap: 4px 14px;
+        padding: 8px 6px 10px;
+      }
+      #bar div {
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      button,
+      #bar a {
+        padding: 6px 9px;
+        font-size: 15px;
+      }
+      #name {
+        left: 14px;
+        top: 10px;
+      }
+      #name b {
+        font-size: 20px;
+      }
+    }
+  </style>
+  <canvas id="c" aria-label="แมววิเชียรมาศสามมิติ ลากเพื่อหมุน"></canvas>
+  <div id="name" aria-live="polite"><b>กำลังโหลด</b><span></span></div>
+  <div id="bar">
+    <div>
+      <button data-m="stand" aria-pressed="true">ยืน</button
+      ><button data-m="walk" aria-pressed="false">เดิน</button
+      ><button data-m="run" aria-pressed="false">วิ่ง</button
+      ><button data-m="jump" aria-pressed="false">กระโดด</button
+      ><button data-m="sit" aria-pressed="false">นั่ง</button
+      ><button data-m="lie" aria-pressed="false">หมอบ</button
+      ><button data-m="sleep" aria-pressed="false">หลับ</button>
+    </div>
+    <label
+      >สแกน <input id="sc" type="range" min="0" max="100" value="0" aria-label="สแกนจากขนไปถึงกระดูก"
+    /></label>
+    <div>
+      <button data-k="seal" aria-pressed="true">ซีล</button
+      ><button data-k="chocolate" aria-pressed="false">ช็อกโกแลต</button
+      ><button data-k="blue" aria-pressed="false">บลู</button
+      ><button data-k="lilac" aria-pressed="false">ไลแลค</button>
+    </div>
+    <a href="skeleton.html">ดูโครงกระดูก</a>
+  </div>
+  <script>
+    (async () => {
+      const $ = (s) => document.querySelector(s),
+        cv = $("#c"),
+        nm = $("#name"),
+        say = (t, e) => {
+          nm.children[0].textContent = t;
+          nm.children[1].textContent = e;
+        },
+        g = cv.getContext("webgl2", { antialias: true, alpha: false });
+      if (!g) {
+        say("เครื่องนี้แสดงภาพสามมิติไม่ได้", "WebGL 2 is needed");
+        return;
+      }
+      let J, buf;
+      try {
+        [J, buf] = await Promise.all([
+          fetch("cat.json").then((r) => {
+            if (!r.ok) throw 0;
+            return r.json();
+          }),
+          fetch("cat.bin").then((r) => {
+            if (!r.ok) throw 0;
+            return r.arrayBuffer();
+          }),
+        ]);
+      } catch (e) {
+        say("โหลดไม่สำเร็จ", "ลองเปิดหน้านี้ใหม่");
+        return;
+      }
+      const lin = (h) =>
+          [1, 3, 5].map((i) =>
+            Math.pow((parseInt(h.slice(i, i + 2), 16) / 255 + 0.055) / 1.055, 2.4),
+          ),
+        KIND = {
+          seal: ["#ecd7c2", "#2d2119", "#171211", "#41332c", "#2b2320", "#6f5948"],
+          chocolate: ["#f6ecdc", "#cdb59c", "#432d22", "#6e5446", "#6a4a43", "#9d806c"],
+          blue: ["#eeeff0", "#b9c0c7", "#434c57", "#74808c", "#454d57", "#89949f"],
+          lilac: ["#f8f2ed", "#dccbc6", "#9a8584", "#c0aca9", "#b98f8c", "#cbb6b2"],
+        },
+        NR = J.nseg + 96;
+      const VS = `#version 300 es
+precision highp float;precision highp sampler2D;
+layout(location=0)in vec4 p;layout(location=1)in vec4 n4;layout(location=2)in vec4 c4;layout(location=3)in vec4 tn;layout(location=4)in vec4 pk;layout(location=5)in uvec4 id;layout(location=6)in vec4 wt;layout(location=7)in vec4 p7;layout(location=8)in vec4 n8;layout(location=9)in vec4 c9;
+uniform mat4 VP;uniform vec2 L;uniform float layer,line,shut;uniform vec4 life;uniform vec3 pm;uniform float pvy,tip,tuck,pat;uniform sampler2D M;out vec3 N,W,R,T;out vec4 C;out vec4 K;out float len,go;
+void row(float x,out vec4 a,out float b){float f=clamp(x,0.,float(${NR - 1}));int i=int(f);int j=min(i+1,${NR - 1});float t=f-float(i);a=mix(texelFetch(M,ivec2(i*2,0),0),texelFetch(M,ivec2(j*2,0),0),t);b=mix(texelFetch(M,ivec2(i*2+1,0),0).x,texelFetch(M,ivec2(j*2+1,0),0).x,t);}
+void main(){vec3 n=n4.xyz,cb=c4.xyz,q=line>.5?p.xyz:mix(vec3(L.x),vec3(L.y),p.xyz);R=q;if(line<.5&&pk.y*255.<.5)q+=shut*1.2*vec3(n4.w,c4.w,(pk.w*255.-128.)/127.);C=tn;K=pk;go=0.;float hw=line>.5?1.:0.,br=0.;vec2 ed=vec2(0);
+if(line<.5){float ek=pk.y*255.;if(ek>.5&&ek<1.5){float sd=sign(q.x),e=max(0.,q.z-32.5);ed=vec2(sd,.5)*e*(sd>0.?life.z:life.w);q.xy+=ed;}
+if(ek<.5&&pk.x<.002){br=life.y*exp(-pow((q.y+2.)/8.,2.))*smoothstep(12.,17.,q.z);q.x*=1.+br;}
+float nk=pk.x>.002?0.:smoothstep(0.,1.,dot(vec2(q.y+13.,q.z-22.5),vec2(-.67,.74))/9.);for(int k=0;k<4;k++)hw+=wt[k]*(id[k]==${J.head}u?1.:id[k]==0u?nk:0.);}
+vec4 A=vec4(0);float X=0.;
+if(line>.5){row(float(${J.head}),A,X);}else for(int k=0;k<4;k++){if(wt[k]<.002)continue;float x=float(id[k]);if(id[k]==0u){if(pk.x>.002)x=float(${J.nseg + 64})+pk.x*31.;else x=float(${J.nseg})+clamp((q.y-float(${J.ylo}))/float(${J.yhi - J.ylo}),0.,1.)*63.;}vec4 a;float b;row(x,a,b);A+=a*wt[k];X+=b*wt[k];}
+float h=length(A.xy);vec2 r=A.xy/h;vec3 c=cb*1.2;len=length(c);
+vec3 o=vec3(q.x+X,A.x*q.y-A.y*q.z+A.z,A.y*q.y+A.x*q.z+A.w);vec3 t=vec3(c.x,r.x*c.y-r.y*c.z,r.y*c.y+r.x*c.z);N=vec3(n.x,r.x*n.y-r.y*n.z,r.y*n.y+r.x*n.z);float ya=life.x*hw,yc=cos(ya),ys=sin(ya);mat2 Y=mat2(yc,ys,-ys,yc);o.xy=Y*(o.xy-vec2(0.,-14.))+vec2(0.,-14.);t.xy=Y*t.xy;N.xy=Y*N.xy;if(pm.x>0.){vec3 g=line>.5?p7.xyz:mix(vec3(L.x),vec3(L.y),p7.xyz);if(line<.5){if(pk.y*255.<.5){vec3 l=shut*1.2*vec3(n4.w,c4.w,(pk.w*255.-128.)/127.);g+=vec3(l.x,pm.y*l.y-pm.z*l.z,pm.z*l.y+pm.y*l.z);}vec3 gt=c9.xyz*1.2,gn=n8.xyz;gt.xy=Y*gt.xy;gn.xy=Y*gn.xy;t=mix(t,gt,pm.x);N=normalize(mix(N,gn,pm.x)+vec3(1e-4));}g+=vec3(ed.x,pm.y*ed.y,pm.z*ed.y);float sk=max(0.,tuck*5.-4.);if(line<.5&&pat<.5&&p7.w>0.)g-=normalize(n8.xyz+vec3(1e-4))*p7.w*sk;g.x*=1.+br;g.xy=Y*(g.xy-vec2(0.,pvy))+vec2(0.,pvy);if(line<.5)g.z+=tip*smoothstep(.72,1.,pk.x);o=mix(o,g,pm.x);len=mix(len,length(c9.xyz*1.2),pm.x);if(line<.5&&pat<.5&&p7.w>0.){t*=1.-sk;len*=1.-sk;go=1.;}}
+o+=t*layer+N*(.05*layer*min(1.,len*4.));T=t;W=o;gl_Position=VP*vec4(o,1);}`,
+        FS = `#version 300 es
+precision highp float;in vec3 N,W,R,T;in vec4 C;in vec4 K;in float len,go;uniform vec3 eye,c0,c1,c2,c3,c4,c5;uniform float layer,line,cut,tuck,pat;out vec4 o;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 v=normalize(eye-W),n=normalize(N),key=normalize(vec3(0,0,.85)+v*.75+cross(vec3(0,0,1),v)*-.6);vec3 x;float al=1.;float sw=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(W.y<cut||(pat>.5?sw>=tuck:go>.999&&sw<tuck))discard;float edge=1.-smoothstep(0.,.55,W.y-cut);
+if(line>.5){o=vec4(.96,.94,.92,.75);return;}
+if(K.y*255.>1.5){vec2 e=(C.xy-.5)*2.;float r=length(e)/.86,a=atan(e.y,e.x);vec3 i=mix(vec3(.087,.136,.231),vec3(.242,.376,.578),smoothstep(.30,.64,r));i=mix(i,vec3(.048,.102,.231),smoothstep(.72,.91,r));i*=.80+.42*ns(vec3(a*7.,r*3.,1.));i=mix(i,vec3(.006,.01,.02),smoothstep(.86,.98,r));i*=mix(1.15,.42,smoothstep(-.5,.5,e.y));float s=pow(abs(e.x)/.235,2.)+pow(abs(e.y)/.325,2.);i*=smoothstep(.88,1.12,s);float hl=pow(max(dot(n,normalize(key+v)),0.),260.);x=i*(.55+.75*max(dot(n,key),0.))+hl*1.6+.10*pow(1.-max(dot(n,v),0.),3.);o=vec4(pow(x,vec3(1./2.2)),1);return;}
+float pt=C.x,ear=step(.5,K.y*255.),ins=ear*K.z;float bk=C.y*2.-1.;float b=pow(max(bk,0.),1.7)*.78;vec3 base=mix(mix(c0,c1,b*(layer+(1.-layer)*(.55+.40*b))),vec3(.93,.86,.76),max(-bk,0.)*.75);base=mix(base,min(base,c5),clamp((pt-.04)/.52,0.,1.));base=mix(base,mix(c2,c3,.15),clamp((pt-.42)/.54,0.,1.));
+vec3 skin=mix(mix(base*.55,c4,max(C.z,C.w)),vec3(.62,.30,.27)*mix(1.,.55,pt),ins*.75);
+if(layer>0.){if(len<.03)discard;vec3 q=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*R*9.5;q+=1.1*vec3(ns(q*.21),ns(q*.21+17.),ns(q*.21+41.));vec3 c=floor(q),f=fract(q)-.5;float rn=h3(c+3.7),top=.45+.55*rn;if(ins>.5)discard;float w=.52*(1.-pow(layer/top,1.6)*.75);float d=length(f+(vec3(h3(c),h3(c+9.),h3(c+5.))-.5)*.55);float px=fwidth(q.x)+fwidth(q.y)+fwidth(q.z);float a=1.-smoothstep(w-.06-px*.3,w+.06+px*.3,d);a=mix(a,1.-layer*.8,smoothstep(.7,2.2,px));if(layer>top||a<.08)discard;al=a;x=base*(.80+.34*rn)*mix(.55,1.08,layer);x=mix(x,vec3(.55,.36,.31),ins*.6);}
+else x=len<.03?skin:mix(skin,base*.6,.8*(1.-ins*.8));
+vec3 t=normalize(T+n*1e-3);float ln=max(dot(n,key),0.),tl=dot(t,key),kd=sqrt(max(0.,1.-tl*tl)),tv=dot(t,v),sp=pow(max(0.,kd*sqrt(max(0.,1.-tv*tv))-tl*tv),28.),rim=pow(1.-max(dot(n,v),0.),2.6),hem=.5+.5*n.z;
+float dif=len<.03?ln:mix(ln,kd*smoothstep(-.25,.6,dot(n,key)),.5);x*=mix(vec3(.40,.34,.36),vec3(.62,.60,.62),hem)+vec3(1.075,1.000,0.900)*dif;x+=mix(base,vec3(1.),.35)*(sp*.10*layer+rim*.22*(.3+layer));if(len<.03&&ins<.5)x+=pow(max(dot(n,normalize(key+v)),0.),50.)*.25;
+x+=vec3(.25,.75,1.)*edge*.9;o=vec4(pow(x,vec3(1./2.2)),al);}`,
+        BV = `#version 300 es
+in vec4 p;in vec3 n;out float A;uniform mat4 VP;uniform vec2 L;uniform vec4 M;uniform float X,bp;uniform mat4x3 B;out vec3 N,W;void main(){A=p.w;vec3 q=mix(vec3(L.x),vec3(L.y),p.xyz),q0=q;float l=length(M.xy);vec2 r=M.xy/l;q=vec3(q.x+X,M.x*q.y-M.y*q.z+M.z,M.y*q.y+M.x*q.z+M.w);N=vec3(n.x,r.x*n.y-r.y*n.z,r.y*n.y+r.x*n.z);if(bp>0.){q=mix(q,B*vec4(q0,1.),bp);N=mix(N,mat3(B)*n,bp);}W=q;gl_Position=VP*vec4(q,1);}`,
+        FV = `#version 300 es
+precision highp float;precision highp sampler2D;
+in vec4 p;in vec3 n;in uvec4 id;in vec4 wt;in float tu;in vec4 pb;in vec3 nb;uniform float bp;uniform vec3 eye;out float A;uniform mat4 VP;uniform vec2 L;uniform sampler2D M;out vec3 N,W;
+void row(float x,out vec4 a,out float b){float f=clamp(x,0.,float(${NR - 1}));int i=int(f);int j=min(i+1,${NR - 1});float t=f-float(i);a=mix(texelFetch(M,ivec2(i*2,0),0),texelFetch(M,ivec2(j*2,0),0),t);b=mix(texelFetch(M,ivec2(i*2+1,0),0).x,texelFetch(M,ivec2(j*2+1,0),0).x,t);}
+void main(){A=p.w;vec3 q=mix(vec3(L.x),vec3(L.y),p.xyz);vec4 a=vec4(0);float X=0.;for(int k=0;k<4;k++){if(wt[k]<.002)continue;float x=float(id[k]);if(id[k]==0u){if(tu>.002)x=float(${J.nseg + 64})+tu*31.;else x=float(${J.nseg})+clamp((q.y-float(${J.ylo}))/float(${J.yhi - J.ylo}),0.,1.)*63.;}vec4 e;float b;row(x,e,b);a+=e*wt[k];X+=b*wt[k];}
+vec2 r=normalize(a.xy);W=vec3(q.x+X,a.x*q.y-a.y*q.z+a.z,a.y*q.y+a.x*q.z+a.w);N=vec3(n.x,r.x*n.y-r.y*n.z,r.y*n.y+r.x*n.z);if(bp>0.){W=mix(W,mix(vec3(L.x),vec3(L.y),pb.xyz),bp);N=mix(N,nb,bp);}gl_Position=VP*vec4(W,1);vec4 z=VP*vec4(W+normalize(eye-W)*.42,1);gl_Position.z=z.z/z.w*gl_Position.w;}`,
+        BF = `#version 300 es
+precision highp float;in vec3 N,W;in float A;uniform vec3 eye,col;uniform vec2 band;out vec4 o;void main(){if(W.y<band.x||W.y>band.y)discard;vec3 v=normalize(eye-W),n=normalize(N);if(dot(n,v)<0.)n=-n;vec3 key=normalize(vec3(0,0,.85)+v*.75+cross(vec3(0,0,1),v)*-.6);float d=max(dot(n,key),0.);vec3 x=col*(mix(vec3(.30,.25,.26),vec3(.56,.54,.56),.5+.5*n.z)*mix(.45,1.,A)+vec3(.86,.80,.72)*d)+pow(max(dot(n,normalize(key+v)),0.),40.)*.14;x+=vec3(.25,.75,1.)*(1.-smoothstep(0.,.5,W.y-band.x))*step(-80.,band.x)*.7;o=vec4(pow(x,vec3(1./2.2)),1);}`,
+        VF = `#version 300 es
+in vec2 p;uniform mat4 VP;out vec2 q;void main(){q=p;gl_Position=VP*vec4(p,0,1);}`,
+        FF = `#version 300 es
+precision highp float;in vec2 q;out vec4 o;void main(){float r=length((q-vec2(0,2))/vec2(11,27));o=vec4(.36,.22,.21,.42*exp(-r*r*2.6));}`;
+      const prog = (a, b) => {
+        const p = g.createProgram();
+        for (const [t, s] of [
+          [g.VERTEX_SHADER, a],
+          [g.FRAGMENT_SHADER, b],
+        ]) {
+          const h = g.createShader(t);
+          g.shaderSource(h, s);
+          g.compileShader(h);
+          if (!g.getShaderParameter(h, g.COMPILE_STATUS)) {
+            say("วาดภาพไม่ได้", g.getShaderInfoLog(h).slice(0, 200));
+            throw Error(g.getShaderInfoLog(h));
+          }
+          g.attachShader(p, h);
+        }
+        g.linkProgram(p);
+        const u = {};
+        for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) {
+          const q = g.getActiveUniform(p, i).name;
+          u[q] = g.getUniformLocation(p, q);
+        }
+        return { p, u };
+      };
+      const P = prog(VS, FS),
+        Fl = prog(VF, FF),
+        Bo = prog(BV, BF),
+        Fe = prog(FV, BF),
+        sets = {},
+        vb = J.nv * J.stride,
+        vao = g.createVertexArray();
+      g.bindVertexArray(vao);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+      g.bufferData(g.ARRAY_BUFFER, new Uint8Array(buf, 0, vb), g.STATIC_DRAW);
+      g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer());
+      g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, vb), g.STATIC_DRAW);
+      [
+        [0, 4, g.UNSIGNED_SHORT, 0],
+        [1, 4, g.BYTE, 8],
+        [2, 4, g.BYTE, 12],
+        [3, 4, g.UNSIGNED_BYTE, 16],
+        [4, 4, g.UNSIGNED_BYTE, 20],
+        [6, 4, g.UNSIGNED_BYTE, 28],
+      ].forEach(([l, n, t, o]) => {
+        g.enableVertexAttribArray(l);
+        g.vertexAttribPointer(l, n, t, true, 32, o);
+      });
+      g.enableVertexAttribArray(5);
+      g.vertexAttribIPointer(5, 4, g.UNSIGNED_BYTE, 32, 24);
+      const mk = (d, n) => {
+          const v = g.createVertexArray();
+          g.bindVertexArray(v);
+          g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+          g.bufferData(g.ARRAY_BUFFER, new Float32Array(d), g.STATIC_DRAW);
+          g.enableVertexAttribArray(0);
+          g.vertexAttribPointer(0, n, g.FLOAT, false, 0, 0);
+          return v;
+        },
+        wv = (g.vertexAttribI4ui(5, 0, 0, 0, 0), mk(J.wh, 3)),
+        fv = mk([-60, -60, 60, -60, -60, 60, 60, 60], 2),
+        tx = g.createTexture(),
+        D = new Float32Array(NR * 8);
+      g.bindTexture(g.TEXTURE_2D, tx);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST);
+      let az = 0.72,
+        el = 0.13,
+        dist = 136,
+        mode = "stand",
+        mix = { stand: 1, walk: 0, run: 0, jump: 0 },
+        ph = 0,
+        jp = 0,
+        jc = 0,
+        jh = -1,
+        kind = "seal",
+        dirty = true,
+        last = 0,
+        SH = 22,
+        slow = 0;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const mul = (a, b) => {
+        const o = new Float32Array(16);
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 4; j++)
+            for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k];
+        return o;
+      };
+      function cam() {
+        const as = cv.width / cv.height,
+          f0 = Math.max(0, Math.min(1, (110 - dist) / 65)),
+          hh = cur ? J.poses[cur] : 0,
+          hd = cur
+            ? [0, -24 + (hh[1] + 24) * pv, 28 + (hh[2] - 28) * pv]
+            : [11 * Math.sin(yaw), -14 - 11 * Math.cos(yaw), 28],
+          a0 = [0, 2.5, 20.5 + 11.5 * jc],
+          at = a0.map((x, i) => x * (1 - f0) + hd[i] * f0),
+          D = dist * (1 + 0.24 * jc) * (as < 1.15 ? 1.15 / as : 1),
+          E = [
+            at[0] + D * Math.cos(el) * Math.sin(az),
+            at[1] - D * Math.cos(el) * Math.cos(az),
+            Math.max(1, at[2] + D * Math.sin(el)),
+          ];
+        let f = E.map((x, i) => at[i] - x),
+          l = Math.hypot(...f);
+        f = f.map((x) => x / l);
+        let r = [f[1], -f[0], 0];
+        l = Math.hypot(...r);
+        r = r.map((x) => x / l);
+        const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]],
+          d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+          V = new Float32Array([
+            r[0],
+            u[0],
+            -f[0],
+            0,
+            r[1],
+            u[1],
+            -f[1],
+            0,
+            r[2],
+            u[2],
+            -f[2],
+            0,
+            -d(r, E),
+            -d(u, E),
+            d(f, E),
+            1,
+          ]),
+          t = 1 / Math.tan(0.235),
+          n = Math.max(2, D * 0.15),
+          z = D * 3 + 150;
+        return {
+          E,
+          VP: mul(
+            new Float32Array([
+              t / as,
+              0,
+              0,
+              0,
+              0,
+              t,
+              0,
+              0,
+              0,
+              -Math.min(
+                0.5,
+                (($("#bar").offsetHeight - (cv.clientWidth < 481 ? 64 : 0)) / cv.clientHeight) *
+                  (1 - f0 * 0.6),
+              ),
+              (z + n) / (n - z),
+              -1,
+              0,
+              0,
+              (2 * z * n) / (n - z),
+              0,
+            ]),
+            V,
+          ),
+        };
+      }
+      const at = (k) => {
+        const n = k === "jump" ? 52 : 26,
+          p = k === "jump" ? jp : ph,
+          i = Math.floor(p) % n;
+        return [i, (i + 1) % n, p - Math.floor(p)];
+      };
+      function limbs() {
+        D.fill(0);
+        for (let i = 0; i < NR; i++) D[i * 8] = mix.stand;
+        for (const k of ["walk", "run", "jump"]) {
+          const w = mix[k];
+          if (w < 1e-3) continue;
+          const [i, j, t] = at(k),
+            a = J[k],
+            q = NR * 5;
+          for (let s = 0; s < NR; s++)
+            for (let c = 0; c < 5; c++)
+              D[s * 8 + c] += w * (a[i * q + s * 5 + c] * (1 - t) + a[j * q + s * 5 + c] * t);
+        }
+        if (lv > 0 && mix.stand > 0)
+          for (let i = 0; i < 32; i++) {
+            const u = i / 31;
+            D[(J.nseg + 64 + i) * 8 + 4] +=
+              lv * mix.stand * 2.4 * Math.pow(u, 1.7) * Math.sin(clk * 1.15 - 1.9 * u);
+          }
+        g.bindTexture(g.TEXTURE_2D, tx);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, NR * 2, 1, 0, g.RGBA, g.FLOAT, D);
+      }
+      // a pose is reached at 82 % of the time; from 72 % on the old skin gives way to the new one
+      const ease = (v) => {
+        v = Math.min(1, v / 0.82);
+        return v * v * (3 - 2 * v);
+      };
+      function draw() {
+        const C = cam(),
+          K = KIND[kind].map(lin);
+        limbs();
+        g.viewport(0, 0, cv.width, cv.height);
+        g.clearColor(0.925, 0.91, 0.878, 1);
+        g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+        g.enable(g.DEPTH_TEST);
+        g.useProgram(Fl.p);
+        g.bindVertexArray(fv);
+        g.uniformMatrix4fv(Fl.u.VP, false, C.VP);
+        g.enable(g.BLEND);
+        g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+        g.depthMask(false);
+        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+        g.depthMask(true);
+        g.disable(g.BLEND);
+        g.useProgram(P.p);
+        g.uniformMatrix4fv(P.u.VP, false, C.VP);
+        g.uniform2f(P.u.L, J.lo, J.hi);
+        g.uniform3fv(P.u.eye, C.E);
+        K.forEach((c, i) => g.uniform3fv(P.u["c" + i], c));
+        g.uniform1i(P.u.M, 0);
+        const F = scan > 0 && sets.skel ? -38 + scan * 102 : -99;
+        g.uniform1f(P.u.cut, F);
+        g.uniform1f(P.u.shut, shut * (cur === "sleep" ? 1 - pv : 1));
+        const hp = cur ? J.poses[cur] : [0, 0, 0, 1, 0];
+        g.uniform3f(P.u.pm, cur ? ease(pv) : 0, hp[3], hp[4]);
+        {
+          const q = Math.sin(clk * 0.9);
+          g.uniform1f(
+            P.u.tip,
+            cur && cur !== "sleep"
+              ? lv * 1.5 * Math.max(0, q) * Math.max(0, q) * (0.75 + 0.25 * Math.sin(clk * 5))
+              : 0,
+          );
+        }
+        g.uniform1f(P.u.pvy, cur ? hp[1] + (cur === "sit" ? 3.5 : 5) : 0);
+        g.uniform4f(P.u.life, yaw, 0.022 * Math.sin(clk * 2.1) * lv, fk[0], fk[1]);
+        const pw = cur ? ease(pv) : 0,
+          tu = Math.max(0, (pv - 0.72) / 0.28),
+          pa = tu > 0 && got[cur] ? got[cur].p : 0;
+        g.uniform1f(P.u.tuck, pa ? tu : 0);
+        const each = (n) => {
+          g.bindVertexArray(vao);
+          g.uniform1f(P.u.pat, 0);
+          g.uniform3f(P.u.pm, pw, hp[3], hp[4]);
+          g.drawElements(g.TRIANGLES, n, g.UNSIGNED_INT, 0);
+          if (pa) {
+            g.bindVertexArray(pa);
+            g.uniform1f(P.u.pat, 1);
+            g.uniform3f(P.u.pm, 1, hp[3], hp[4]);
+            g.drawElements(g.TRIANGLES, hp[6], g.UNSIGNED_INT, 0);
+          }
+        };
+        g.uniform1f(P.u.line, 0);
+        g.uniform1f(P.u.layer, 0);
+        each(J.nb + J.ne);
+        g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);
+        for (let i = 1; i <= SH; i++) {
+          g.uniform1f(P.u.layer, i / SH);
+          each(J.nb);
+        }
+        g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);
+        g.uniform1f(P.u.pat, 0);
+        g.uniform3f(P.u.pm, pw, hp[3], hp[4]);
+        g.uniform1f(P.u.line, 1);
+        g.uniform1f(P.u.layer, 0);
+        g.bindVertexArray(wv);
+        g.enable(g.BLEND);
+        g.drawArrays(g.LINES, 0, J.wh.length / 3);
+        g.disable(g.BLEND);
+        if (F > -90) {
+          inner(C, "skel", -90, F);
+          if (cur) fleshPose(cur);
+          if (!cur || sets.flesh.ps[cur]) inner(C, "flesh", F - 20, F);
+        }
+      }
+      function addSet(k, J, buf, sk) {
+        const Bo = sk ? Fe : sets.Bo;
+        const vb = J.nv * 8,
+          nb = J.nv * 4,
+          vao = g.createVertexArray();
+        g.bindVertexArray(vao);
+        const b = g.createBuffer();
+        g.bindBuffer(g.ARRAY_BUFFER, b);
+        g.bufferData(g.ARRAY_BUFFER, new Uint8Array(buf, 0, vb + nb), g.STATIC_DRAW);
+        g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer());
+        g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, vb + nb), g.STATIC_DRAW);
+        const lp = g.getAttribLocation(Bo.p, "p"),
+          ln = g.getAttribLocation(Bo.p, "n");
+        g.enableVertexAttribArray(lp);
+        g.enableVertexAttribArray(ln);
+        let sb, at;
+        if (sk) {
+          sb = g.createBuffer();
+          g.bindBuffer(g.ARRAY_BUFFER, sb);
+          g.bufferData(g.ARRAY_BUFFER, sk, g.STATIC_DRAW);
+          const i = g.getAttribLocation(Fe.p, "id"),
+            w = g.getAttribLocation(Fe.p, "wt"),
+            u = g.getAttribLocation(Fe.p, "tu");
+          g.enableVertexAttribArray(i);
+          g.vertexAttribIPointer(i, 4, g.UNSIGNED_BYTE, 12, 0);
+          g.enableVertexAttribArray(w);
+          g.vertexAttribPointer(w, 4, g.UNSIGNED_BYTE, true, 12, 4);
+          g.enableVertexAttribArray(u);
+          g.vertexAttribPointer(u, 1, g.UNSIGNED_BYTE, true, 12, 8);
+          at = [i, w, u, g.getAttribLocation(Fe.p, "pb"), g.getAttribLocation(Fe.p, "nb")];
+        }
+        g.bindVertexArray(null);
+        sets[k] = { J, vb, vao, b, lp, ln, sb, at, ps: {} };
+      }
+      sets.Bo = Bo;
+      const COL = [
+        [0.93, 0.84, 0.68],
+        [0.72, 0.86, 0.88],
+        [0.97, 0.95, 0.9],
+        [0.7, 0.13, 0.1],
+        [0.9, 0.84, 0.76],
+      ];
+      function inner(C, k, lo, hi) {
+        const S = sets[k];
+        if (!S || hi <= lo) return;
+        const { J: B, vb, vao, b, lp, ln } = S,
+          sk = k === "flesh",
+          Bo = sk ? Fe : sets.Bo;
+        g.useProgram(Bo.p);
+        g.uniformMatrix4fv(Bo.u.VP, false, C.VP);
+        g.uniform2f(Bo.u.L, B.lo, B.hi);
+        g.uniform3fv(Bo.u.eye, C.E);
+        g.uniform2f(Bo.u.band, lo, hi);
+        g.bindVertexArray(vao);
+        g.bindBuffer(g.ARRAY_BUFFER, b);
+        const pf = sk && cur ? S.ps[cur] : 0;
+        if (sk) {
+          g.uniform1f(Bo.u.bp, pf ? ease(pv) : 0);
+          for (const l of S.at.slice(3)) g.enableVertexAttribArray(l);
+        }
+        const bz = !sk && cur && bones ? bones[cur] : 0;
+        if (!sk) g.uniform1f(Bo.u.bp, bz ? ease(pv) : 0);
+        let bi = 0;
+        for (const m of B.bones) {
+          if (!sk) {
+            if (bz) g.uniformMatrix4x3fv(Bo.u.B, false, bz, bi * 12, 12);
+            bi++;
+            let c = 1,
+              s = 0,
+              d = m.c.slice();
+            if (m.walk) {
+              c = mix.stand;
+              d = d.map((x) => x * mix.stand);
+              for (const q of ["walk", "run", "jump"]) {
+                const w = mix[q];
+                if (w < 1e-3) continue;
+                const [i, j, t] = at(q),
+                  a = m[q],
+                  v = (z) => a[i * 5 + z] * (1 - t) + a[j * 5 + z] * t;
+                c += v(0) * w;
+                s += v(1) * w;
+                for (let z = 0; z < 3; z++) d[z] += v(2 + z) * w;
+              }
+              const l = Math.hypot(c, s) || 1;
+              c /= l;
+              s /= l;
+            }
+            g.uniform1f(Bo.u.X, d[0] - m.c[0]);
+            g.uniform4f(
+              Bo.u.M,
+              c,
+              s,
+              d[1] - c * m.c[1] + s * m.c[2],
+              d[2] - s * m.c[1] - c * m.c[2],
+            );
+          }
+          g.uniform3fv(
+            Bo.u.col,
+            COL[m.k].map((x) => x * (m.h || 1)),
+          );
+          g.vertexAttribPointer(lp, 4, g.UNSIGNED_SHORT, true, 8, m.v * 8);
+          g.vertexAttribPointer(ln, 3, g.BYTE, true, 4, vb + m.v * 4);
+          if (sk) {
+            const o = m.v * 12,
+              a = S.at;
+            g.bindBuffer(g.ARRAY_BUFFER, S.sb);
+            g.vertexAttribIPointer(a[0], 4, g.UNSIGNED_BYTE, 12, o);
+            g.vertexAttribPointer(a[1], 4, g.UNSIGNED_BYTE, true, 12, o + 4);
+            g.vertexAttribPointer(a[2], 1, g.UNSIGNED_BYTE, true, 12, o + 8);
+            if (pf) {
+              g.bindBuffer(g.ARRAY_BUFFER, pf);
+              g.vertexAttribPointer(a[3], 4, g.UNSIGNED_SHORT, true, 12, o);
+              g.vertexAttribPointer(a[4], 3, g.BYTE, true, 12, o + 8);
+            } else {
+              g.bindBuffer(g.ARRAY_BUFFER, b);
+              g.vertexAttribPointer(a[3], 4, g.UNSIGNED_SHORT, true, 8, m.v * 8);
+              g.vertexAttribPointer(a[4], 3, g.BYTE, true, 4, vb + m.v * 4);
+            }
+            g.bindBuffer(g.ARRAY_BUFFER, b);
+          }
+          g.drawElements(g.TRIANGLES, m.n, g.UNSIGNED_SHORT, m.i * 2);
+        }
+      }
+      const asked = {};
+      async function fleshPose(k) {
+        if (asked[k]) return;
+        asked[k] = 1;
+        try {
+          const r = await fetch("flesh-" + k + ".bin");
+          if (!r.ok) throw 0;
+          const d = await r.arrayBuffer(),
+            q = g.createBuffer();
+          g.bindVertexArray(null);
+          g.bindBuffer(g.ARRAY_BUFFER, q);
+          g.bufferData(g.ARRAY_BUFFER, d, g.STATIC_DRAW);
+          sets.flesh.ps[k] = q;
+          dirty = true;
+        } catch (e) {
+          setTimeout(() => {
+            asked[k] = 0;
+            dirty = true;
+          }, 4000);
+        }
+      }
+      let bones = null,
+        cur = "",
+        pv = 0,
+        yaw = 0,
+        clk = 0,
+        lv = 0,
+        fk = [0, 0],
+        ft = -1,
+        fs = 0,
+        fn = 4,
+        gl = 6,
+        look = true,
+        shut = 0,
+        bt = -1,
+        bn = 2.5,
+        scan = 0,
+        loading = false;
+      async function need() {
+        if (sets.skel || loading) return;
+        loading = true;
+        say("แมววิเชียรมาศ", "กำลังโหลดกระดูกและกล้ามเนื้อ");
+        try {
+          const get = async (k) => {
+              const r = await Promise.all([fetch(k + ".json"), fetch(k + ".bin")]);
+              if (!r[0].ok || !r[1].ok) throw 0;
+              return [await r[0].json(), await r[1].arrayBuffer()];
+            },
+            [a, b, z, w] = await Promise.all([
+              get("skel"),
+              get("flesh"),
+              fetch("pose-bones.json").then((r) => {
+                if (!r.ok) throw 0;
+                return r.json();
+              }),
+              fetch("fleshw.bin").then((r) => {
+                if (!r.ok) throw 0;
+                return r.arrayBuffer();
+              }),
+            ]);
+          addSet("flesh", ...b, new Uint8Array(w));
+          addSet("skel", ...a);
+          bones = Object.fromEntries(Object.entries(z).map(([k, v]) => [k, new Float32Array(v)]));
+          say("แมววิเชียรมาศ", "ลากแถบสแกน ขน · กล้ามเนื้อ · กระดูก");
+        } catch (e) {
+          say("แมววิเชียรมาศ", "โหลดกระดูกไม่สำเร็จ ลองเลื่อนอีกครั้ง");
+        }
+        loading = false;
+        dirty = true;
+      }
+      const got = {};
+      async function pose(k) {
+        if (got[k]) return;
+        say("แมววิเชียรมาศ", "กำลังโหลดท่า");
+        try {
+          const r = await fetch("pose-" + k + ".bin");
+          if (!r.ok) throw 0;
+          const b = await r.arrayBuffer(),
+            n = J.nv * 16,
+            a = g.createBuffer(),
+            w = g.createBuffer();
+          g.bindVertexArray(null);
+          g.bindBuffer(g.ARRAY_BUFFER, a);
+          g.bufferData(g.ARRAY_BUFFER, new Uint8Array(b, 0, n), g.STATIC_DRAW);
+          g.bindBuffer(g.ARRAY_BUFFER, w);
+          g.bufferData(g.ARRAY_BUFFER, new Uint8Array(b, n, J.wh.length * 4), g.STATIC_DRAW);
+          const o0 = n + J.wh.length * 4,
+            [np, ni] = J.poses[k].slice(5);
+          let p = 0;
+          if (np) {
+            p = g.createVertexArray();
+            g.bindVertexArray(p);
+            g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+            g.bufferData(g.ARRAY_BUFFER, new Uint8Array(b, o0, np * 48), g.STATIC_DRAW);
+            g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer());
+            g.bufferData(
+              g.ELEMENT_ARRAY_BUFFER,
+              new Uint8Array(b, o0 + np * 48, ni * 4),
+              g.STATIC_DRAW,
+            );
+            [
+              [0, 4, g.UNSIGNED_SHORT, 0],
+              [1, 4, g.BYTE, 8],
+              [2, 4, g.BYTE, 12],
+              [3, 4, g.UNSIGNED_BYTE, 16],
+              [4, 4, g.UNSIGNED_BYTE, 20],
+              [6, 4, g.UNSIGNED_BYTE, 28],
+              [7, 4, g.UNSIGNED_SHORT, 32],
+              [8, 4, g.BYTE, 40],
+              [9, 4, g.BYTE, 44],
+            ].forEach(([l, c, t, o]) => {
+              g.enableVertexAttribArray(l);
+              g.vertexAttribPointer(l, c, t, true, 48, o);
+            });
+            g.enableVertexAttribArray(5);
+            g.vertexAttribIPointer(5, 4, g.UNSIGNED_BYTE, 48, 24);
+            g.bindVertexArray(null);
+          }
+          got[k] = { a, w, p };
+          say("แมววิเชียรมาศ", "ลากเพื่อหมุน · ซูมเข้าไปดูหน้าได้");
+        } catch (e) {
+          say("แมววิเชียรมาศ", "โหลดท่าไม่สำเร็จ กดอีกครั้ง");
+          mode = "stand";
+          marks();
+        }
+      }
+      const REST = ["sit", "lie", "sleep"],
+        marks = () => {
+          document
+            .querySelectorAll("[data-m]")
+            .forEach((z) => z.setAttribute("aria-pressed", z.dataset.m === mode));
+        };
+      function use(k) {
+        cur = k;
+        const q = got[k];
+        g.bindVertexArray(vao);
+        g.bindBuffer(g.ARRAY_BUFFER, q.a);
+        [
+          [7, 4, g.UNSIGNED_SHORT, 0],
+          [8, 4, g.BYTE, 8],
+          [9, 4, g.BYTE, 12],
+        ].forEach(([l, n, t, o]) => {
+          g.enableVertexAttribArray(l);
+          g.vertexAttribPointer(l, n, t, true, 16, o);
+        });
+        g.bindVertexArray(wv);
+        g.bindBuffer(g.ARRAY_BUFFER, q.w);
+        g.enableVertexAttribArray(7);
+        g.vertexAttribPointer(7, 3, g.FLOAT, false, 0, 0);
+        g.bindVertexArray(null);
+      }
+      function size() {
+        const r = Math.min(devicePixelRatio || 1, 2),
+          w = Math.max(1, Math.round(cv.clientWidth * r)),
+          h = Math.max(1, Math.round(cv.clientHeight * r));
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+          dirty = true;
+        }
+      }
+      const pt = new Map();
+      let pd = 0;
+      const zoom = (k) => {
+        dist = Math.min(200, Math.max(26, dist * k));
+        dirty = true;
+      };
+      cv.onpointerdown = (v) => {
+        cv.setPointerCapture(v.pointerId);
+        pt.set(v.pointerId, [v.clientX, v.clientY]);
+        pd = 0;
+      };
+      cv.onpointermove = (v) => {
+        const o = pt.get(v.pointerId);
+        if (!o) return;
+        const dx = v.clientX - o[0],
+          dy = v.clientY - o[1];
+        pt.set(v.pointerId, [v.clientX, v.clientY]);
+        if (pt.size === 1) {
+          az -= dx * 0.008;
+          el = Math.min(1.4, Math.max(-0.12, el + dy * 0.006));
+        } else {
+          const [a, b] = [...pt.values()],
+            d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (pd) zoom(pd / d);
+          pd = d;
+        }
+        dirty = true;
+      };
+      cv.onpointerup = cv.onpointercancel = (v) => {
+        pt.delete(v.pointerId);
+        pd = 0;
+      };
+      cv.addEventListener(
+        "wheel",
+        (v) => {
+          v.preventDefault();
+          zoom(Math.exp(v.deltaY * 0.0012));
+        },
+        { passive: false },
+      );
+      const grp = (s, f) =>
+        document.querySelectorAll(s).forEach(
+          (q) =>
+            (q.onclick = () => {
+              f(q);
+              document.querySelectorAll(s).forEach((z) => z.setAttribute("aria-pressed", z === q));
+              dirty = true;
+            }),
+        );
+      grp("[data-m]", (q) => {
+        mode = q.dataset.m;
+        marks();
+        if (REST.includes(mode)) pose(mode);
+      });
+      grp("[data-k]", (q) => (kind = q.dataset.k));
+      $("#sc").oninput = (v) => {
+        scan = v.target.value / 100;
+        need();
+        dirty = true;
+      };
+      let half = false;
+      function tick(t) {
+        const raw = t - last,
+          dt = Math.min(0.05, raw / 1000 || 0);
+        last = t;
+        size();
+        let ch = false;
+        const rs = REST.includes(mode),
+          wk = rs && got[mode] && mix.stand > 0.98 && (cur === mode || !cur) ? 1 : 0;
+        if (rs && got[mode] && !cur && mix.stand > 0.98) {
+          use(mode);
+          ch = true;
+        }
+        const free = pv < 0.02;
+        if (cur) {
+          const o = pv;
+          pv = still ? wk : wk ? Math.min(1, pv + dt * 1.15) : Math.max(0, pv - dt * 1.6);
+          if (pv !== o) ch = true;
+          if (!wk && pv <= 0) {
+            cur = "";
+            ch = true;
+          }
+        }
+        const gm = rs || (!free && cur) ? "stand" : mode;
+        for (const k in mix) {
+          const to = k === gm ? 1 : 0,
+            m = mix[k];
+          if (m !== to) {
+            mix[k] = still ? to : Math.abs(to - m) < 0.01 ? to : m + (to - m) * Math.min(1, dt * 7);
+            ch = true;
+          }
+        }
+        const hd = scan < 0.02 && !still,
+          up = hd && ((!cur && !rs) || (pv > 0.98 && mode === cur && cur !== "sleep"));
+        bn -= dt;
+        if (hd && bn < 0 && bt < 0) {
+          bt = 0;
+          bn = 2.5 + Math.random() * 4.5;
+        }
+        if (bt >= 0) {
+          bt += dt;
+          const u = bt / 0.26;
+          shut = u >= 1 ? 0 : u < 0.35 ? u / 0.35 : u < 0.5 ? 1 : (1 - u) / 0.5;
+          if (u >= 1) bt = -1;
+          dirty = true;
+        }
+        lv += ((hd ? 1 : 0) - lv) * Math.min(1, dt * 5);
+        if (!still) {
+          clk += dt;
+          gl -= dt;
+          if (gl < 0) {
+            look = !look;
+            gl = look ? 6 + Math.random() * 7 : 2 + Math.random() * 3;
+          }
+          let a = Math.atan2(Math.sin(az), Math.cos(az)),
+            to = up && look && Math.abs(a) < 1.9 ? Math.max(-0.56, Math.min(0.56, a)) : 0;
+          if (mode === "run" || mode === "jump") to *= 0.3;
+          const o = yaw;
+          yaw += (to - yaw) * Math.min(1, dt * (up ? 2.6 : 9));
+          if (Math.abs(yaw) < 1e-3 && !to) yaw = 0;
+          if (Math.abs(yaw - o) > 1e-5) dirty = true;
+          fn -= dt;
+          if (hd && fn < 0 && ft < 0) {
+            ft = 0;
+            fs = Math.random() < 0.5 ? 0 : 1;
+            fn = 4 + Math.random() * 7;
+          }
+          if (ft >= 0) {
+            ft += dt;
+            const u = ft / 0.34;
+            fk[fs] = u >= 1 ? 0 : 0.42 * Math.sin(Math.PI * u) * (1 - 0.5 * u);
+            if (u >= 1) ft = -1;
+            dirty = true;
+          }
+          if (hd && (half = !half)) dirty = true;
+        }
+        {
+          const to = mode === "jump" && jp < 40 ? 1 : 0,
+            o = jc;
+          jc += (to - jc) * Math.min(1, dt * (to ? 5 : 2.5));
+          if (Math.abs(to - jc) < 0.004) jc = to;
+          if (jc !== o) ch = true;
+        }
+        if (mode === "jump") {
+          if (mix.jump > 0.98) {
+            jp = jh >= 0 ? jh : jp + dt * 30;
+            if (jp >= 52) {
+              jp = 0;
+              mix.jump = 0;
+              mix.stand = 1;
+              mode = "stand";
+              marks();
+            }
+            ch = true;
+          }
+        } else if (!mix.jump) jp = 0;
+        if (mix.stand < 1) {
+          ph = (ph + dt * 30) % 26;
+          ch = true;
+        }
+        if (ch || dirty) {
+          dirty = false;
+          draw();
+          if (ch && raw < 400) {
+            slow = slow * 0.92 + raw * 0.08;
+            if (slow > 30 && SH > 8) {
+              SH -= 2;
+              slow = 16;
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      say("แมววิเชียรมาศ", "ลากเพื่อหมุน · ซูมเข้าไปดูหน้าได้");
+      window.__cat = {
+        g,
+        clock(x) {
+          clk = x;
+          lv = 1;
+          dirty = true;
+          draw();
+        },
+        hold(x) {
+          jh = x;
+        },
+        pose(y, f) {
+          yaw = y;
+          fk = [f, 0];
+          ft = -1;
+          fn = 9;
+          gl = 9;
+          dirty = true;
+          draw();
+        },
+        get yaw() {
+          return yaw;
+        },
+        blink(x) {
+          shut = x;
+          bn = 9;
+          dirty = true;
+        },
+        get SH() {
+          return SH;
+        },
+        set(a, e, d, s) {
+          if (s !== undefined) {
+            scan = s;
+            $("#sc").value = s * 100;
+            need();
+          }
+          az = a;
+          el = e;
+          dist = d;
+          dirty = true;
+        },
+      };
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</html>

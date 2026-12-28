@@ -1,0 +1,32 @@
+# Credits
+
+The cat, its fur, its eyes, its movements, the viewer pages and all scripts are our own work, made with the help of an AI (Claude) in Blender and Python.
+ปั้นโดย AI ร่วมกับคน
+
+## What the model grew out of
+
+| Part | Where it comes from |
+|---|---|
+| Bones | Reshaped from the kitten skeleton of Yai Sai Samorn (ยายสายสมร). Each of its 306 bones was carried over to the joints and proportions of a grown cat. Skull and lower jaw were modelled again from published skull measurements. |
+| Muscles | Own model. Names and places after Jacob Reighard and H. S. Jennings, *Anatomy of the Cat*, 1901 (public domain). |
+| Skin, fur, colours, eyes, ears | Own model. Shapes, sizes and colours follow published measurements and our own measurements of photographs. |
+| Walk, run, jump | Own animation. Speed and timing of the walk after measured cats (PMC3701551); the jump's timing is our own choice. |
+
+## What was only looked at
+
+No photograph and no scan is copied, traced, or used as a texture. Photographs were looked at and measured.
+`SOURCES.md` lists 120 of them with author and licence, and the papers with the numbers taken from them.
+A few private photographs of a real cat were looked at too. They are not part of this folder.
+
+## Tools
+
+- Blender 4.5 (GPL) made the pictures and films.
+- Python with numpy, scipy, scikit-image, Pillow and fast-simplification.
+- `game/three/`: three.js, MIT licence. It shows the light cat in the browser.
+
+## What is simplified
+
+- The ninth colour point is left out.
+- The small bones of the feet keep the shapes of the kitten.
+- Only the outer layer of muscles is there. Muscles do not bulge.
+- The Thai names of bones and muscles are our own wording.

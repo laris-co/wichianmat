@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siamese, the light cat</title>
+<style>
+:root{--room:#f1e4e1;--ink:#3b2a2a;--soft:#8b7472}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--room);color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+button{font:inherit;color:var(--ink);background:#fff9;border:1px solid #c9b2ae;border-radius:10px;height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-visible{outline:3px solid #7a5cc0;outline-offset:2px}
+#note{position:fixed;left:16px;right:16px;top:14px;color:var(--soft);max-width:34em}#note b{color:var(--ink);font-weight:600}
+.still #bar,.still #note{display:none}
+</style>
+<canvas id="c"></canvas><div id="note"><b>Wichienmaat, the light cat</b><br><span id="info">loading</span></div><div id="bar" role="toolbar" aria-label="What the cat does"></div>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three'
+import { GLTFLoader } from './three/loaders/GLTFLoader.js'
+import { OrbitControls } from './three/controls/OrbitControls.js'
+const q=new URLSearchParams(location.search),num=(k,d)=>q.has(k)?+q.get(k):d,still=q.has('still'); if(still)document.body.className='still'
+const canvas=document.getElementById('c'),R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:still}); R.setPixelRatio(num('dpr',Math.min(devicePixelRatio,2))); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap
+const scene=new T.Scene(); scene.background=new T.Color(q.get('back')?'#'+q.get('back'):'#e6d6d2'); scene.fog=new T.Fog(scene.background,3,9)
+const cam=new T.PerspectiveCamera(num('fov',24),1,.02,30),orbit=new OrbitControls(cam,canvas); orbit.enableDamping=true; orbit.maxPolarAngle=Math.PI*.52; orbit.minDistance=.3; orbit.maxDistance=4
+scene.add(new T.HemisphereLight('#fff4ee','#b89f98',1.5)); const key=new T.DirectionalLight('#fff2e4',2.4); key.position.set(-1.1,2.1,1.5); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-.7,right:.7,top:.8,bottom:-.5,near:.5,far:5}); key.shadow.radius=7; key.shadow.bias=-.0004; scene.add(key)
+const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({color:'#4a2f33',opacity:.30})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor)
+const VS=`#include <common>
+#include <skinning_pars_vertex>
+attribute vec4 _fur; /* xyz: from the skin to the tips of the hairs, w: how much sky the skin sees */
+#ifdef FUR
+attribute float layer;
+#else
+const float layer=0.;
+#endif
+varying vec2 vT; varying vec3 vN,vV,vH; varying float vL,vO,vF;
+void main(){
+#include <skinbase_vertex>
+#include <beginnormal_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+ float up=dot(_fur.xyz,normal); vec3 along=_fur.xyz-normal*up; /* up from the skin, and along it */
+ transformed+=layer*(normal*up*(1.364-.364*layer)+along*(.477+.523*layer));
+#include <skinning_vertex>
+#include <project_vertex>
+ vec3 f=along*.5/max(up,1e-6)+normal*.25;
+#ifdef USE_SKINNING
+ f=(boneMatX*vec4(f,0.)*skinWeight.x+boneMatY*vec4(f,0.)*skinWeight.y+boneMatZ*vec4(f,0.)*skinWeight.z+boneMatW*vec4(f,0.)*skinWeight.w).xyz;
+#endif
+ vN=normalize(mat3(modelMatrix)*objectNormal); vH=mat3(modelMatrix)*f; vV=cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz; vT=uv; vL=layer; vO=_fur.w; vF=up/.44;
+}`
+const FS=`uniform sampler2D coat; uniform float cells; uniform vec3 key;
+varying vec2 vT; varying vec3 vN,vV,vH; varying float vL,vO,vF;
+vec4 h4(vec2 p){vec4 q=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099)); q+=dot(q,q.wzxy+33.33); return fract((q.xxyz+q.yzzw)*q.zywx);}
+void main(){
+ float a=1.,tone=.80;
+#ifdef FUR
+ if(vF<.0008) discard;
+ float px=length(fwidth(vT))*cells,k=exp2(ceil(max(0.,log2(max(px*1.1,1e-5))))); vec2 g=vT*cells/k,c=floor(g),f=fract(g)-.5; vec4 h=h4(c);
+ float len=.45+.55*h.x,t=vL/len; if(t>1.) discard; float r=mix(.62,.16,t*t),d=length(f-(h.yz-.5)*.5),s=max(px/k,.05); a=1.-smoothstep(r-.5*s,r+.5*s,d); if(a<.06) discard;
+ tone=mix(.72,1.10,sqrt(vL))*mix(.86,1.14,h.w);
+#endif
+ vec3 N=normalize(vN),V=normalize(vV),H=normalize(vH+1e-5),L=normalize(key); float nl=dot(N,L),wrap=clamp(nl*.62+.38,0.,1.),sky=.5+.5*N.y,open=smoothstep(.15,.95,vO);
+ vec3 base=texture2D(coat,vT).rgb,col=base*tone*mix(.42,1.,open)*(vec3(1.32,1.22,1.12)*wrap*wrap+vec3(.52,.51,.56)*sky+vec3(.22,.20,.20));
+ float th=dot(H,normalize(L+V)),sp=pow(sqrt(max(0.,1.-th*th)),42.)*smoothstep(-.1,.5,nl); col+=sp*open*(base*.35+.035)*vec3(1.,.95,.88);
+ float rim=pow(1.-clamp(dot(N,V),0.,1.),2.6); col+=rim*open*(base*.8+.05)*vec3(.85,.72,.70)*(.4+.6*sky); col=1.-exp(-1.12*col);      // light parts roll off softly, as on film
+ gl_FragColor=vec4(col,a);
+#include <colorspace_fragment>
+}`
+const CELLS=num('cells',620),LAYERS=num('layers',14)
+function dress(body){
+ const g=body.geometry,u={coat:{value:body.material.map},cells:{value:CELLS},key:{value:key.position}}; body.material.map.anisotropy=8
+ body.material=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:u})
+ const ig=new T.InstancedBufferGeometry(); ig.setIndex(g.index); for(const n in g.attributes) ig.setAttribute(n,g.attributes[n]); const l=new Float32Array(LAYERS); for(let i=0;i<LAYERS;i++) l[i]=(i+1)/LAYERS; ig.setAttribute('layer',new T.InstancedBufferAttribute(l,1)); ig.instanceCount=LAYERS
+ const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:u,defines:{FUR:1},alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor}) /* the picture stays opaque: only the coverage of the samples uses the alpha of the hair */; const fur=new T.SkinnedMesh(ig,m); fur.frustumCulled=false; fur.bind(body.skeleton,body.bindMatrix); body.parent.add(fur); return fur
+}
+const info=document.getElementById('info'),bar=document.getElementById('bar'),V={dist:num('dist',1.75),az:num('az',38),el:num('el',9),y:num('y',.17),x:num('x',0),z:num('z',.02)}
+let far=1   /* on a narrow screen the camera stands further back, so that the whole cat fits */
+function place(){const a=V.az*Math.PI/180,e=V.el*Math.PI/180; orbit.target.set(V.x,V.y,V.z); const d=V.dist*far; cam.position.set(V.x+Math.sin(a)*Math.cos(e)*d,V.y+Math.sin(e)*d,V.z+Math.cos(a)*Math.cos(e)*d); orbit.update()} place()
+function size(){const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); const k=Math.max(1,.66*h/w); cam.position.sub(orbit.target).multiplyScalar(k/far).add(orbit.target); far=k; orbit.update()} addEventListener('resize',size); size()
+const src=q.get('file')||'siamese.glb'; const gltf=await new GLTFLoader().loadAsync(src); scene.add(gltf.scene); let body,fur,tri=0
+gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;tri+=o.geometry.index.count/3;if(o.geometry.attributes._fur)body=o;}}); if(body&&num('plain',0)!==1) fur=dress(body); if(fur&&!num('fur',1)) fur.visible=false
+if(num('bones',0)){const h=new T.SkeletonHelper(gltf.scene); h.material.depthTest=false; scene.add(h)}
+const mix=new T.AnimationMixer(gltf.scene),acts={}; for(const c of gltf.animations) acts[c.name]=mix.clipAction(c); let now=null
+function play(n){if(now===n||!acts[n])return; const b=acts[n]; b.reset().play(); if(now) acts[now].crossFadeTo(b,.35,false); now=n; for(const e of bar.children) e.setAttribute('aria-pressed',e.dataset.n===n)}
+for(const c of gltf.animations){const b=document.createElement('button'); b.textContent=c.name; b.dataset.n=c.name; b.onclick=()=>play(c.name); bar.append(b)} play(q.get('clip')||'idle')
+info.textContent=`${tri.toLocaleString('en')} triangles, ${gltf.animations.length} clips, one skeleton of ${body?body.skeleton.bones.length:0} joints. Drag to look around.`+(gltf.asset.extras?.metres_per_cycle?` One cycle covers ${gltf.asset.extras.metres_per_cycle.walk} m walking, ${gltf.asset.extras.metres_per_cycle.run} m running.`:'')
+window.cat={gltf,mix,acts,scene,cam,R,body,fur,T,shot(clip,t,az,el,dist,y,z){for(const n in acts)acts[n].stop(); acts[clip].reset().play(); mix.setTime(t); Object.assign(V,{az,el,dist,y:y??V.y,z:z??V.z}); place(); gltf.scene.updateMatrixWorld(true); R.render(scene,cam)}}
+if(q.has('t')){mix.setTime(num('t',0)); gltf.scene.updateMatrixWorld(true); R.render(scene,cam); document.title='ready'} else {let last=performance.now(); const loop=t=>{mix.update(Math.min(.05,(t-last)/1000)); last=t; orbit.update(); R.render(scene,cam); requestAnimationFrame(loop)}; requestAnimationFrame(loop); document.title='Siamese, the light cat'}
+</script></html>
