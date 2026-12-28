@@ -2,7 +2,7 @@
 
 ![Wichianmat, a Thai seal point cat with a short round face, in front of a dark wall](pictures/hero-wide.jpg)
 
-**[ดูหน้าเว็บ: ลากเส้นเทียบรุ่น 1 กับรุ่น 2](https://laris-co.github.io/wichianmat/)** · [Wiki](https://github.com/laris-co/wichianmat/wiki)
+**[ดูหน้าเว็บ](https://laris-co.github.io/wichianmat/)** · [Wiki](https://github.com/laris-co/wichianmat/wiki)
 
 แมววิเชียรมาศหนึ่งตัว สร้างด้วยโค้ด Python ล้วนๆ ตั้งแต่กระดูกถึงปลายขน แล้วย้อนกลับไปตั้งแต่แรกเกิด ปั้นโดย AI ร่วมกับคน ไม่ได้คัดลอกภาพถ่ายของใคร
 เอาไปใช้ แก้ หรือสอนต่อได้เลย ขอแค่บอกที่มา
@@ -20,6 +20,7 @@ Newborn, 2 weeks, 4 weeks, 8 weeks, 4 months, grown: one cat, one row of numbers
 |---|---|---|
 | 1 | Version one used the skull of a show Siamese. The numbers were right, the cat was the wrong one. New face from points on 13 pictures of Thai cats. The groove that made the muzzle look swollen went from 11.7 to 2.7 mm. | [rounds/r01](rounds/r01/README.md) (Thai) |
 | 2 | Kittens. `heat.py` works out how warm the skin is, and the coat darkens where it is cool, as the real enzyme does. `age.py` lets every part of the body grow at its own rate. | [rounds/r02](rounds/r02/README.md) (Thai) |
+| 4 | She walks, turns her head and looks at you, and the film goes round without a jump. (Round 3 was about the web page.) | [rounds/r04](rounds/r04/README.md) (Thai) |
 
 ![Left: how warm the skin is, worked out. Right: the same cat with her coat](rounds/r02/heat.jpg)
 
@@ -34,6 +35,7 @@ You need Blender 4.5, [uv](https://docs.astral.sh/uv/) and about 3 GB of disk. u
 ./age.sh w4               # the cat at four weeks -> kit-w4.npz (n0 w2 w4 w8 m4)            10 to 15 s
 ./blender.sh siamese.blend --python age_render.py -- my- 64 60 w4 own,face    # her pictures
 ./heroes.sh out 100 96 wide                                                   # the portrait above
+./walk.sh final           # she walks, turns her head and looks at you -> final/walk.mp4    45 min, needs ffmpeg
 ```
 
 Another age is one more row in `AGES` at the top of `age.py`: how big trunk, legs, paws, head, ears, eyes and tail are against the grown cat,
@@ -44,7 +46,7 @@ The picture scripts ask for a Mac's graphics processor. On another machine chang
 
 ### Not right yet
 
-- The cat you can turn in the browser, the films and the light cat for games are still **version one**. `pack.sh` and `game/build.sh` were not tried with version two: for those, use the tag `v1`.
+- The cat you can turn in the browser, the films of her run and jump and the light cat for games are still **version one**. `pack.sh` and `game/build.sh` were not tried with version two: for those, use the tag `v1`.
 - Her eyes stand a little too close together (.357 of the head's width, real Thai cats .37 to .43), and the tips of her ears carry a tiny knob.
 - The kittens borrow the poses of the grown cat. A newborn cannot hold her head like that yet.
 - The skin's warmth is worked out for the grown cat and used at every age. Against thermal pictures of real cats the order is right, but the ear tips come out 3 to 6 degrees too cool.
