@@ -32,6 +32,8 @@ struct Stage {
     dpr: f32,
     px: [f32; 2],
     last: f64,
+    seen_at: f32, // where the page stood in the last frame
+    rests: f32,   // so many seconds it has not been scrolled
     usual: f32, // seconds between two frames while the cat is not in sight: what this screen can do. Begins slow, learns fast that it is faster
     shown: bool,
     dirty: bool,
@@ -44,7 +46,7 @@ fn stage() -> &'static mut Stage {
 
 #[no_mangle]
 pub extern "C" fn start(n: usize) {
-    let s = Stage { cells: vec![Cell::new(); n], marks: vec![-1.; n], paint: Paint::new(), cat: None, left: 0., top: -1e9, h: 1., window: 1., begin: 0., end: 1., step: 1., dpr: 1., px: [1.; 2], last: 0., usual: 0.034, shown: false, dirty: true };
+    let s = Stage { cells: vec![Cell::new(); n], marks: vec![-1.; n], paint: Paint::new(), cat: None, left: 0., top: -1e9, h: 1., window: 1., begin: 0., end: 1., step: 1., dpr: 1., px: [1.; 2], last: 0., seen_at: 0., rests: 1., usual: 0.034, shown: false, dirty: true };
     unsafe { STAGE = Some(s) }
 }
 /// where a cell lies on the page, and which part of its picture stays when it is cropped
@@ -142,6 +144,8 @@ pub extern "C" fn frame(now: f64, scroll: f32) -> u32 {
             say |= LINES;
         }
     }
+    s.rests = if scroll != s.seen_at { 0. } else { s.rests + raw };
+    s.seen_at = scroll;
     let away = s.cat.as_ref().map_or(true, |k| { let r = s.cells[k.cell].r; r[1] >= scroll + s.window || r[1] + r[3] <= scroll });
     if away && raw > 0.004 && raw < 0.2 {
         s.usual += (raw - s.usual) * if raw < s.usual { 0.2 } else { 0.01 };
@@ -178,7 +182,7 @@ pub extern "C" fn frame(now: f64, scroll: f32) -> u32 {
             let k = (4e6 / (w * h)).sqrt().min(1.);
             let size = [(w * k).round() as i32, (h * k).round() as i32];
             let act = cat.act;
-            if cat.step(dt, raw, s.usual, w / h) || cat.mark != c.mark || cat.size != size {
+            if cat.step(dt, raw, s.usual, w / h, s.rests < 0.15) || cat.mark != c.mark || cat.size != size {
                 cat.draw(c.mark, size[0], size[1]);
                 s.dirty = true;
             }

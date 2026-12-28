@@ -48,6 +48,7 @@ async function stage({ canvas: cv, wasm, cells, place, moved, ready: full, gone 
   };
   /* the live cat: a worker fetches her folded files and unfolds them (pack_live.py), here they go to the graphics card, one buffer a frame */
   let hand, nr = 0, base = '', version = ''; const jobs = new Map(), bodies = [], there = [], poses = new Map(), next = () => new Promise(requestAnimationFrame), POSES = ['sit', 'lie', 'sleep'];
+  let rolled = -1e9; addEventListener('scroll', () => { rolled = performance.now() }, { passive: true })
   const files = name => new Promise((ok, no) => {
     hand ||= Object.assign(new Worker(URL.createObjectURL(new Blob(['onmessage=' + unfold]))), { onmessage({ data: [n, parts] }) { const [ok, no] = jobs.get(n); jobs.delete(n); parts ? ok(parts) : no(Error('not loaded')) } });
     jobs.set(++nr, [ok, no]); hand.postMessage([nr, new URL(base + name + '.pack' + version, document.baseURI).href])
@@ -62,7 +63,8 @@ async function stage({ canvas: cv, wasm, cells, place, moved, ready: full, gone 
   const worked = n => { const b = g.createBuffer(); g.bindBuffer(A, b); g.bufferData(A, n * 56, g.DYNAMIC_COPY); return b }, coat = (index, own, stride, now) => skin(index, [own, stride, [[0, 4, U2, 0], [3, 4, U1, 16], [4, 4, U1, 20]]], [now, 56, [[1, 3, g.FLOAT, 0], [2, 3, g.FLOAT, 12], [5, 3, g.FLOAT, 24], [6, 3, g.FLOAT, 36], [7, 2, g.FLOAT, 48]]]);
   const body = v => bodies[v] ||= (async () => {
     const [p, fur, bare, hair, few] = await files(v + 1), b = { p: await card(A, p), i: await card(I, fur, bare), h: await card(A, hair), f: await card(I, few) };
-    const n = p.byteLength / 32, now = worked(n); E.cat_body(v, skin(null, [b.p, 32, STAND]), n, put(now), coat(b.i, b.p, 32, now), coat(b.f, b.p, 32, now), skin(null, [b.h, 12, HAIR(0)]), (fur.byteLength + bare.byteLength) / 4, few.byteLength / 4, hair.byteLength / 12); there[v] = true; return b
+    const n = p.byteLength / 32, now = worked(n); while (performance.now() - rolled < 150) await next(); if (dead) throw Error('gone')  // the first picture of her makes the graphics card build its programs, 0.1 to 0.2 s: never in the middle of a scroll
+    E.cat_body(v, skin(null, [b.p, 32, STAND]), n, put(now), coat(b.i, b.p, 32, now), coat(b.f, b.p, 32, now), skin(null, [b.h, 12, HAIR(0)]), (fur.byteLength + bare.byteLength) / 4, few.byteLength / 4, hair.byteLength / 12); there[v] = true; return b
   })().catch(e => { bodies[v] = null; throw e }), pose = (v, k, first) => {
     const key = v + '.' + k; if (!poses.has(key)) poses.set(key, (async () => {
       const b = await body(v), [p, hair, fold, index, few] = await files(v + 1 + '-' + POSES[k]), q = await card(A, p), h = await card(A, hair), f = await card(A, fold), i = await card(I, index), i2 = await card(I, few);
