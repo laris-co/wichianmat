@@ -211,9 +211,10 @@ const see=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIn
 {const rail=document.querySelector('.rail'),links=[...rail.querySelectorAll('ol a')],parts=links.map(a=>document.querySelector(a.hash)),up=rail.querySelector('.up'),down=rail.querySelector('.down'),now=rail.querySelector('.now'),last=links.length-1;
 /* pages: where they begin, how much of this one is still hidden, and turning one */
 const pages=()=>[...document.querySelectorAll('.page,.slide,.part')].filter(e=>getComputedStyle(e).scrollSnapAlign.includes('start')).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top+scrollY),Math.round(r.bottom+scrollY),e.matches('.page')?e.querySelector('.slide'):e]});
-let aim=0,till=0;const at=()=>performance.now()<till?aim:Math.round(scrollY),here=(P,y)=>P.findLast(p=>p[0]<=y+8)||P[0];
+/* while the page is on its way, 'here' is where it is going: a jump over many pages takes longer than a second */
+let aim=null,seen=0;addEventListener('scroll',()=>{const t=performance.now();if(t-seen>300)aim=null;seen=t},{passive:true});const at=()=>aim!==null&&performance.now()-seen<300?aim:Math.round(scrollY),here=(P,y)=>P.findLast(p=>p[0]<=y+8)||P[0];
 const hidden=d=>{const y=at(),p=here(pages(),y);return d>0?p[1]-y-innerHeight:y-p[0]};
-const go=(y,now)=>{aim=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));till=performance.now()+800;scrollTo({top:aim,behavior:now||calm?'instant':'smooth'})};
+const go=(y,now)=>{aim=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));seen=performance.now();scrollTo({top:aim,behavior:now||calm?'instant':'smooth'})};
 const turn=d=>{const P=pages(),y=at(),h=hidden(d);if(h>8)return go(y+d*Math.min(h,innerHeight*.85));const n=d>0?P.find(p=>p[0]>y+8):P.findLast(p=>p[0]<y-8);if(n)go(d>0?n[0]:Math.max(n[0],n[1]-innerHeight))};
 let k='';const look=()=>{const p=here(pages(),scrollY+innerHeight*.4),T=parts.map(e=>e.getBoundingClientRect().top+scrollY),upto=y=>T.findLastIndex(t=>t<=y),end=scrollY+innerHeight>=document.documentElement.scrollHeight-4,a=parts.findLastIndex(q=>q===p[2]||q.compareDocumentPosition(p[2])&4),b=end?last:Math.max(a,upto(p[1]-60));
 down.classList.toggle('end',end);down.setAttribute('aria-label',end?'กลับขึ้นบนสุด':'หน้าถัดไป');if(k===a+' '+b)return;k=a+' '+b;
