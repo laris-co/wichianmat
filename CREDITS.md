@@ -32,6 +32,7 @@ For version two, four pictures found on the web were looked at and measured as w
 - Blender 4.5 (GPL) made the pictures and films.
 - Python with numpy, scipy, scikit-image, Pillow, fast-simplification and pyamg.
 - `game/three/`: three.js, MIT licence. It shows the light cat in the browser.
+- meshoptimizer (MIT) picks the triangles for the fur of the live cat (`stage/thin_fur.mjs`). It is not part of this folder.
 
 ## What is simplified
 

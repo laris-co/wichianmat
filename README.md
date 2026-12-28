@@ -24,6 +24,13 @@ Newborn, 2 weeks, 4 weeks, 8 weeks, 4 months, grown: one cat, one row of numbers
 
 ![Left: how warm the skin is, worked out. Right: the same cat with her coat](rounds/r02/heat.jpg)
 
+### The live cat
+
+![She stands in her dark room on the web page](pictures/live-cat.jpg)
+
+Version two stands on the [web page](https://laris-co.github.io/wichianmat/#turn) and you can turn her: she walks, runs, jumps, sits, lies and curls up. A small engine in Rust and WebAssembly draws her, version one left of the line.
+[`stage/`](stage/README.md) holds the engine and the smallest page that shows her.
+
 ### Build version two
 
 You need Blender 4.5, [uv](https://docs.astral.sh/uv/) and about 3 GB of disk. uv fetches the Python libraries on the first run. Times are from a Mac mini M6 with 32 GB.
@@ -46,7 +53,7 @@ The picture scripts ask for a Mac's graphics processor. On another machine chang
 
 ### Not right yet
 
-- The cat you can turn in the browser, the films of her run and jump and the light cat for games are still **version one**. `pack.sh` and `game/build.sh` were not tried with version two: for those, use the tag `v1`.
+- The films of her run and jump, her skeleton page and the light cat for games are still **version one**. `game/build.sh` was not tried with version two: for that, use the tag `v1`.
 - Her eyes stand a little too close together (.357 of the head's width, real Thai cats .37 to .43), and the tips of her ears carry a tiny knob.
 - The kittens borrow the poses of the grown cat. A newborn cannot hold her head like that yet.
 - The skin's warmth is worked out for the grown cat and used at every age. Against thermal pictures of real cats the order is right, but the ear tips come out 3 to 6 degrees too cool.
