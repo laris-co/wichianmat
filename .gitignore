@@ -8,3 +8,7 @@ out/
 final/
 first*.png
 game/coat.png
+stage/stage.wasm
+stage/turn/
+stage/thin/
+stage/lib/

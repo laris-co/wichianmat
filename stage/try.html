@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The live cat</title>
+<style>
+body{margin:0;background:#1c2a2d;color:#efe7da;font:17px/1.5 system-ui,sans-serif}
+#stage{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+#room{height:calc(100svh - 90px);margin:16px;border-radius:12px;background:#101a1d;cursor:grab;touch-action:pan-y;display:grid;place-items:center}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{padding:8px 16px;border:1px solid #efe7da66;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+</style>
+<canvas id="stage" width="1" height="1"></canvas>
+<div id="room">Loading</div>
+<nav></nav>
+<script src="stage.js"></script>
+<script>
+/* The smallest page with the live cat: one cell, what she can do, and a hand that turns her. Serve this folder over http and open try.html */
+const room = document.querySelector('#room'), nav = document.querySelector('nav'); let S = null, x = 0, y = 0, held = false
+stage({ canvas: document.querySelector('#stage'), wasm: 'stage.wasm', cells: [room], place: () => [.5, .5, 0], moved() {}, ready() {}, gone: why => { room.textContent = why } }).then(async s => {
+  if (!s) { room.textContent = 'This browser has no WebGL 2'; return }
+  S = s; S.E.rest(0, -1)   // the line that parts version one from version two: -1 = no line, version two everywhere
+  await S.cat.wake(0, 'turn/', false)         // turn/ holds what pack_live.py wrote
+}).catch(e => { room.textContent = e.message })
+;['stand', 'walk', 'run', 'jump', 'sit', 'lie', 'sleep'].forEach((name, k) => nav.append(Object.assign(document.createElement('button'), { textContent: name, onclick: () => S && S.cat.awake && S.cat.act(k) })))
+;['seal', 'chocolate', 'blue', 'lilac'].forEach((name, k) => nav.append(Object.assign(document.createElement('button'), { textContent: name, onclick: () => S && S.E.cat_coat(k) })))
+room.onpointerdown = e => { held = true; x = e.clientX; y = e.clientY; room.setPointerCapture(e.pointerId); if (S) S.E.cat_hold(1) }
+room.onpointermove = e => { if (!held || !S) return; S.E.cat_turn(e.clientX - x, e.clientY - y); x = e.clientX; y = e.clientY }
+room.onpointerup = room.onpointercancel = () => { held = false; if (S) S.E.cat_hold(0) }
+addEventListener('resize', () => S && S.measure())
+;(function loop(t) { if (S) S.frame(t); requestAnimationFrame(loop) })(0)
+</script>
