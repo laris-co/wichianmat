@@ -392,7 +392,7 @@ impl Cat {
 
     // ---- time
     /// one step of `dt` seconds; `raw` = how long the last frame really took, `usual` = how long one takes when she is not in sight. True = she has to be drawn again
-    pub fn step(&mut self, dt: f32, raw: f32, usual: f32, aspect: f32) -> bool {
+    pub fn step(&mut self, dt: f32, raw: f32, usual: f32, aspect: f32, rolls: bool) -> bool {
         let mut busy = false; // moves by herself or by the hand: she is drawn in every frame
         let rest = if self.act >= FIRST_REST { Some(self.act - FIRST_REST) } else { None };
         let there = rest.map_or(false, |k| self.body[1].rest[k].skin != 0) && self.mix[0] > 0.98;
@@ -426,7 +426,8 @@ impl Cat {
                 busy = true;
             }
         }
-        if !self.still {
+        // while the page scrolls, a cat that only stands holds her breath: the canvas moves with the page by itself, and the card is free for the scroll
+        if !self.still && !(rolls && self.blink < 0. && self.flick < 0.) {
             let up = (self.rest.is_none() && rest.is_none()) || (self.lay > 0.98 && down && self.rest != Some(SLEEP));
             self.blink_in -= dt;
             if self.blink_in < 0. && self.blink < 0. {
