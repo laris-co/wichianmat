@@ -1,8 +1,9 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>วิเชียรมาศ: เทียบรุ่น 1 กับรุ่น 2</title>
-<meta name="description" content="แมววิเชียรมาศที่ AI ปั้นใน Blender เทียบก่อนและหลังแก้ พร้อมลูกแมวตั้งแต่แรกเกิดจนโต">
-<link rel="canonical" href="https://laris-co.github.io/wichianmat/"><meta property="og:type" content="website"><meta property="og:title" content="วิเชียรมาศ ปั้นด้วยโค้ด ตั้งแต่แรกเกิดจนโต"><meta property="og:description" content="แมวไทยหนึ่งตัวที่ AI ปั้นใน Blender โค้ดและโมเดลเปิดให้ทุกคน"><meta property="og:url" content="https://laris-co.github.io/wichianmat/"><meta property="og:image" content="https://laris-co.github.io/wichianmat/og.jpg?2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="วิเชียรมาศ แมวไทยที่ AI ปั้น ร่วมทำกับ AR-RA 01, Laris Labs, Cat Lab และ Phone Booth"><meta name="twitter:card" content="summary_large_image">
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>วิเชียรมาศ ปั้นโดย AI ตั้งแต่แรกเกิดจนโต</title>
+<meta name="description" content="แมววิเชียรมาศที่ AI ปั้นใน Blender พร้อมหนังเดิน วิ่ง กระโดด ลูกแมวตั้งแต่แรกเกิดจนโต และภาพเทียบก่อนกับหลังแก้">
+<link rel="canonical" href="https://laris-co.github.io/wichianmat/"><meta property="og:type" content="website"><meta property="og:title" content="วิเชียรมาศ ปั้นด้วยโค้ด ตั้งแต่แรกเกิดจนโต"><meta property="og:description" content="แมวไทยหนึ่งตัวที่ AI ปั้นใน Blender โค้ดและโมเดลเปิดให้ทุกคน"><meta property="og:url" content="https://laris-co.github.io/wichianmat/">
+<meta property="og:image" content="https://laris-co.github.io/wichianmat/og.jpg?2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="วิเชียรมาศ แมวไทยที่ AI ปั้น ร่วมทำกับ AR-RA 01, Laris Labs, Cat Lab และ Phone Booth"><meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--night:#1c2a2d;--pale:#efe7da;--paper:#ece7df;--ink:#33251f;--soft:#66524a;--line:#cfc5b7}
+:root{--night:#1c2a2d;--rail:#24363a;--pale:#efe7da;--paper:#ece7df;--ink:#33251f;--soft:#66524a;--line:#cfc5b7}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Sukhumvit Set",Sarabun,system-ui,sans-serif}
@@ -16,8 +17,70 @@ h2{margin:0 0 6px;font-size:clamp(27px,2.7vw,36px);line-height:1.4;font-weight:6
 h3{margin:0 0 4px;font-size:22px;line-height:1.45;font-weight:600}
 p{margin:0 0 20px;max-width:60ch}
 .w{white-space:nowrap}
+.fine{margin:28px 0 0;color:var(--soft);font-size:15px}
+/* the first screen: the cat of today */
+header{position:relative;overflow:hidden;height:min(100svh,56.25vw);min-height:min(100svh,580px)}
+header picture{display:contents}
+header img{width:100%;height:100%;object-fit:cover;object-position:64% 40%}
+header .t{position:absolute;left:max(24px,6vw);bottom:max(28px,9vh)}
+header .t p{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.6;max-width:25ch}
+/* the rail on the right: where you are, and the way down */
+.rail{position:fixed;z-index:9;right:16px;top:50%;transform:translateY(-50%);padding:4px;border-radius:22px;background:var(--rail);color:var(--pale);font-size:14px;line-height:1.3;box-shadow:0 0 0 1px rgba(239,231,218,.18),0 6px 20px rgba(28,20,15,.2)}
+.rail ol{position:relative;list-style:none;margin:0;padding:2px 0}
+.rail ol::before,.rail ol::after{content:"";position:absolute;right:17px;top:18px;width:2px;height:calc(100% - 36px);background:rgba(239,231,218,.28)}
+.rail ol::after{height:calc((100% - 36px)*var(--at,0));background:var(--pale)}
+.rail li a{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:32px;padding:0 12px 0 16px;border-radius:16px;text-decoration:none;white-space:nowrap}
+.rail li a::after{content:"";position:relative;z-index:1;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #a9b3ae;background:var(--rail);transform:scale(.84)}
+.rail li a.past::after{border-color:var(--pale);background:var(--pale)}
+.rail li a[aria-current]{font-weight:600}
+.rail li a[aria-current]::after{border-color:#a6d4f7;background:#a6d4f7;transform:scale(1.15)}
+.rail li a:hover,.rail .go:hover,.rail .now:hover{background:#36494e}
+.rail a:focus-visible,.rail button:focus-visible{outline-offset:-3px;border-radius:16px}
+.rail .go{display:grid;place-items:center;height:34px;border-radius:18px}
+.rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail .end svg{transform:rotate(180deg)}
+.rail .now{display:none}
+@media(min-width:1100px){.in{padding-right:max(24px,calc(150px - max(0px,50vw - 640px)))}}
+@media(max-width:1099px){.rail{display:flex;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;transform:none;border-radius:26px}
+.rail .up{display:none}.rail .go{width:48px;height:44px;border-radius:22px}
+.rail .now{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer}
+.rail ol{display:none;position:absolute;right:0;bottom:calc(100% + 8px);min-width:172px;padding:8px 6px;border-radius:20px;background:var(--rail);box-shadow:0 0 0 1px rgba(239,231,218,.18),0 6px 20px rgba(28,20,15,.2)}
+.rail ol::before{right:23px;top:30px;height:calc(100% - 60px)}.rail ol::after{right:23px;top:30px;height:calc((100% - 60px)*var(--at,0))}
+.rail.open ol{display:block}.rail li a{min-height:44px;font-size:16px;border-radius:14px}}
+@media(max-height:470px){.rail li a{min-height:26px}.rail .go{height:28px}}
+/* films play by themselves when they come into view */
+video{width:100%;height:auto;aspect-ratio:16/11;border-radius:12px;background:#dcd5ca}
+.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px;margin-top:22px;max-width:max(700px,calc((100svh - 170px)*1.4545))}   /* the big film fits under its heading, paws and all */
+.films>:first-child{grid-column:1/-1}
+.films p,.g2 p,.g1 p{margin:10px 0 0;color:var(--soft)}
+.v{display:inline-block;margin-right:8px;padding:0 10px;border-radius:99px;border:1px solid #a4958a;color:var(--ink);font-weight:500;font-size:15px;line-height:1.6}
+/* six ages, one scale */
+.fam{position:relative;margin-top:8px}
+.fam ol,.each{list-style:none;margin:0;padding:0}
+.fam ol{height:58px;position:relative}
+.fam li{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.45}
+.fam small,.each small{display:block;color:var(--soft);font-size:15px}
+.each{display:none}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:26px 0 0}
+.six figure,.pair figure{margin:0}.six img,.pair img{border-radius:10px;width:100%}
+/* two pictures side by side: nothing to drag */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair img{aspect-ratio:var(--a);object-fit:cover}
+figcaption{margin-top:6px;color:var(--soft)}
+.why{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 48px;align-items:center;margin-top:56px}
+.key{height:12px;border-radius:99px;background:linear-gradient(90deg,#173a7a,#3f7fc4 28%,#cfe0e6 55%,#f7d9a4 80%,#e8622a);margin:4px 0 4px;max-width:340px}
+.key+div{display:flex;justify-content:space-between;max-width:340px;font-size:15px;color:var(--soft);margin-bottom:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-bottom:26px}
+/* a cat to turn: opens on a click */
+.live{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#dcd5ca;cursor:pointer;font:inherit;color:inherit;aspect-ratio:var(--a,1)}
+.live img,.live iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.live span{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 22px;border-radius:99px;background:var(--night);color:var(--pale);white-space:nowrap}
+.live:hover span{background:#31464b}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px;margin-top:28px}
+.g1{margin-top:36px}
 /* one picture over the other; the line is dragged */
 .cmp{position:relative;margin:0;border-radius:12px;overflow:hidden;background:#101a1d;aspect-ratio:var(--a,1);min-width:0}
+#face{width:100%;max-height:max(480px,calc(100svh - 60px))}#face img{object-position:50% 14%}   /* the picture and its handle fit on one screen; only the chest is cut */
 .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cmp .was{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .cmp::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--pale);box-shadow:0 0 0 1px rgba(20,28,30,.25)}
@@ -26,95 +89,89 @@ p{margin:0 0 20px;max-width:60ch}
 .cmp i svg{width:44px;height:44px;padding:11px;border-radius:50%;background:var(--pale);stroke:var(--night);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cmp b{padding:1px 12px;border-radius:99px;background:rgba(16,26,29,.82);color:var(--pale);font-weight:500;white-space:nowrap}
 .cmp b.l{justify-self:end}.cmp b.r{justify-self:start}
-main .cmp::after{background:var(--night);box-shadow:0 0 0 1px rgba(239,231,218,.55)}
-main .cmp i svg{background:var(--night);stroke:var(--pale)}
+#body .cmp::after{background:var(--night);box-shadow:0 0 0 1px rgba(239,231,218,.55)}
+#body .cmp i svg{background:var(--night);stroke:var(--pale)}
 .cmp input:focus-visible~i svg{outline:3px solid var(--pale);outline-offset:4px}
 .rowc{display:flex;gap:14px;margin-top:14px}
 .rowc>*{flex:var(--a,1) 1 0}
-/* the first screen is the comparison itself */
-header{position:relative}
-header .cmp{border-radius:0;aspect-ratio:auto;height:min(100svh,56.25vw);min-height:min(100svh,580px)}
-header .cmp img{object-position:64% 40%}
-header .t{position:absolute;left:max(24px,6vw);bottom:max(28px,9vh);pointer-events:none;z-index:3}
-header .t p{margin:0 0 6px;font-size:clamp(17px,1.5vw,22px);line-height:1.6;max-width:25ch}
 .num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px;margin:36px 0 0}
 .num dd{margin:0;font-size:clamp(25px,2.3vw,33px);line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .num dd s{text-decoration:none;font-weight:400;opacity:.74}
 .num small{display:block;font-size:15px;opacity:.84;line-height:1.55}
-/* six ages, one scale */
-.fam{overflow-x:auto;margin:8px calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 616px));scrollbar-width:thin}
-.fam div{position:relative;min-width:1000px}
-.fam ol{list-style:none;margin:0;padding:0;height:58px;position:relative}
-.fam li{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.45}
-.fam li small,.six small{display:block;color:var(--soft);font-size:15px}
-.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:26px 0 0}
-.six figure{margin:0}.six img{border-radius:10px;width:100%}
-.why{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px 48px;align-items:center;margin-top:56px}
-.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-.key{height:12px;border-radius:99px;background:linear-gradient(90deg,#173a7a,#3f7fc4 28%,#cfe0e6 55%,#f7d9a4 80%,#e8622a);margin:4px 0 4px;max-width:340px}
-.key+div{display:flex;justify-content:space-between;max-width:340px;font-size:15px;color:var(--soft);margin-bottom:20px}
+/* the end of the page */
+.go-out{display:flex;flex-wrap:wrap;gap:12px;max-width:none;margin:26px 0 0}
+.go-out a{padding:9px 22px;border-radius:99px;background:var(--night);color:var(--pale);text-decoration:none}.go-out a:hover{background:#31464b}
 .books{display:flex;gap:40px;flex-wrap:wrap}
 .books a{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;flex:1 1 380px;text-decoration:none}
 .books img{border-radius:6px;box-shadow:0 1px 2px rgba(40,25,18,.25)}
 .books u{text-underline-offset:4px}
 .step{border-top:1px solid var(--line);padding:26px 0 30px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 48px}
 .step time{color:var(--soft);font-size:15px}
-.step ul{margin:0;padding-left:1.2em}.step li{margin:0 0 8px;max-width:62ch}
-.live{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#dcd5ca;cursor:pointer;font:inherit;color:inherit;aspect-ratio:var(--a,1)}
-.live img,.live iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
-.live span{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 22px;border-radius:99px;background:var(--night);color:var(--pale);white-space:nowrap}
-.live:hover span{background:#31464b}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px;margin-top:20px}
-.g2 p,.g1 p{margin:10px 0 0;color:var(--soft)}
-.g1{margin-top:36px}
-video{width:100%;height:auto;aspect-ratio:16/11;border-radius:12px;background:#dcd5ca}
+.step ul,.plain{margin:0;padding-left:1.2em}.step li{margin:0 0 8px;max-width:62ch}.plain{max-width:64ch}
 .with{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}
 .with a{display:flex;align-items:center;gap:16px;text-decoration:none;line-height:1.45}
 .with img{flex:none;width:80px;height:80px;border-radius:15px;background:#fff}.with li:last-child img{padding:4px}
 .with b{display:block}.with u{text-underline-offset:4px;font-size:15px;color:var(--soft)}
-@media(max-aspect-ratio:1/1){header .cmp{height:100svh}header .cmp img{object-position:50% 30%}header .t{left:24px;right:24px;top:7svh;bottom:auto}header .cmp::after{top:28svh}}
-@media(max-width:1000px){.with{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){.num{grid-template-columns:repeat(2,minmax(0,1fr))}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.why,.why.flip,.step{grid-template-columns:1fr}}
-@media(max-width:640px){.in{padding:44px 16px}.with{grid-template-columns:1fr}.rowc{flex-direction:column}.rowc>*{flex:none}.g2{grid-template-columns:1fr}.books a{grid-template-columns:104px minmax(0,1fr)}.fam{padding:0 16px}.fam div{min-width:1120px}.cmp i{bottom:14px;font-size:14px}}
+@media(max-aspect-ratio:1/1){header{height:100svh}header img{object-position:50% 30%}header .t{left:24px;right:24px;top:7svh;bottom:auto}}
+@media(max-width:1040px){.with{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.num{grid-template-columns:repeat(2,minmax(0,1fr))}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.why,.step,.two{grid-template-columns:1fr}
+.films{grid-template-columns:1fr}
+/* on a small screen every cat of the family stands by herself, still on one scale */
+.fam{display:none}.each{--s:.36;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-evenly;gap:22px 8px;margin-top:20px;text-align:center;line-height:1.45}
+.each li{min-width:88px}.each i{display:block;margin:0 auto 6px;width:calc((var(--x1) - var(--x0))*1px*var(--s));height:calc((var(--y1) - var(--y0))*1px*var(--s));background:url(fam.jpg) calc(var(--x0)*-1px*var(--s)) calc(var(--y0)*-1px*var(--s))/calc(3531px*var(--s)) auto no-repeat}}
+@media(max-width:640px){.in{padding:44px 16px}.rowc{flex-direction:column}.rowc>*{flex:none}.g2,.with,#cool .pair{grid-template-columns:1fr}.books a{grid-template-columns:104px minmax(0,1fr)}.cmp i{bottom:14px;font-size:14px}.num{gap:26px 20px}.num dd{font-size:21px}#with{padding-bottom:92px}}
+@media(max-width:350px){.each{--s:.31}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.go{display:flex;flex-wrap:wrap;gap:12px;max-width:none;margin:26px 0 0}.go a{padding:9px 22px;border-radius:99px;background:var(--night);color:var(--pale);text-decoration:none}.go a:hover{background:#31464b}
+@media print{.rail{display:none}}
 </style>
-<header class="night"><figure class="cmp" style="--p:64%"><picture><source media="(max-aspect-ratio:1/1)" srcset="hero-tall.jpg"><img src="hero-wide.jpg" alt="วิเชียรมาศรุ่น 2 หน้าสั้น หน้ากลม ตาสีฟ้า"></picture><picture><source media="(max-aspect-ratio:1/1)" srcset="v1/hero-tall.jpg"><img class="was" src="v1/hero-wide.jpg" alt="วิเชียรมาศรุ่น 1 ปากนูน ตาแคบกว่า"></picture><input type="range" min="0" max="100" step=".1" value="64" aria-label="เลื่อนเทียบรุ่น 1 กับรุ่น 2"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure>
-<div class="t"><h1>วิเชียรมาศ</h1><p>แมวไทยหนึ่งตัว ปั้นโดย AI ตั้งแต่กระดูกถึงปลายขน</p><p>ลากเส้นเพื่อเทียบ</p></div></header>
-<section class="night" id="face"><div class="in"><h2>หน้าสั้นลง กลมขึ้น</h2><p>ซ้ายรุ่น 1 ขวารุ่น 2 มุมเดียวกัน แสงเดียวกัน ทั้งหน้าเว็บเทียบแบบนี้หมด</p>
-<figure class="cmp " style="--a:1.250;--p:50%"><img src="r01/front-after.jpg" loading="lazy" alt="รุ่น 2 จากด้านหน้า ปากกลืนไปกับแก้ม"><img class="was" src="r01/front-before.jpg" loading="lazy" alt="รุ่น 1 จากด้านหน้า ปากนูนเป็นก้อน ตาแคบ"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ หน้าตรง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure>
-<div class="rowc"><figure class="cmp " style="--a:1.000;--p:50%"><img src="r01/three-after.jpg" loading="lazy" alt="มุมเฉียง รุ่น 2"><img class="was" src="r01/three-before.jpg" loading="lazy" alt="มุมเฉียง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ มุมเฉียง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp " style="--a:1.000;--p:50%"><img src="r01/side-after.jpg" loading="lazy" alt="หน้าด้านข้าง รุ่น 2"><img class="was" src="r01/side-before.jpg" loading="lazy" alt="หน้าด้านข้าง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ หน้าด้านข้าง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div>
-<dl class="num"><div><dt>ร่องข้างปาก</dt><dd><s>11.7 →</s> 2.7 มม.</dd><small>ยิ่งลึก ปากยิ่งดูนูน แมวจริงแทบไม่มี</small></div><div><dt>ปากล้ำหน้าแก้ม</dt><dd><s>32.7 →</s> 18.8 มม.</dd><small>วัดตรงที่ล้ำมากที่สุด</small></div><div><dt>ตาเปิด สูงต่อกว้าง</dt><dd><s>0.62 →</s> 0.94</dd><small>แมวจริง 0.78 ถึง 0.92</small></div><div><dt>กะโหลก ยาวต่อกว้าง</dt><dd><s>1.70 →</s> 1.31</dd><small>แมวจริงราว 1.35 ถึง 1.45</small></div></dl></div></section>
+<header class="night" id="top"><picture><source media="(max-aspect-ratio:1/1)" srcset="hero-tall.jpg"><img src="hero-wide.jpg" alt="วิเชียรมาศ หน้าสั้น หน้ากลม ตาสีฟ้า"></picture>
+<div class="t"><h1>วิเชียรมาศ</h1><p>แมวไทยหนึ่งตัว ปั้นโดย AI <span class="w">ตั้งแต่กระดูกถึงปลายขน</span></p></div></header>
+<nav class="rail" aria-label="ส่วนต่าง ๆ ของหน้านี้"><a class="go up" href="#top" aria-label="ขึ้นไปส่วนก่อน"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a><ol id="rail-list"><li><a href="#films">วิดีโอ</a></li><li><a href="#kittens">ลูกแมว</a></li><li><a href="#cool">สีขน</a></li><li><a href="#turn">หมุนดู</a></li><li><a href="#compare">เทียบรุ่น</a></li><li><a href="#free">เอาไปใช้</a></li><li><a href="#history">History</a></li><li><a href="#with">ร่วมทำกับ</a></li></ol><button class="now" type="button" aria-expanded="false" aria-controls="rail-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>สารบัญ</button><a class="go down" href="#films" aria-label="ลงไปส่วนถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></nav>
 <main>
-<section class="in" id="body"><h2>ยืน นั่ง หมอบ ขดตัว</h2><p>แก้เฉพาะหัว ลำตัว ขา และหางยังเป็นรูปทรงของรุ่น 1</p>
-<div class="rowc" style="margin-top:0"><figure class="cmp " style="--a:1.454;--p:34%"><img src="two/side-2.jpg" loading="lazy" alt="ท่ายืน รุ่น 2"><img class="was" src="two/side-1.jpg" loading="lazy" alt="ท่ายืน รุ่น 1"><input type="range" min="0" max="100" step=".1" value="34" aria-label="เลื่อนเทียบ ท่ายืน"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp " style="--a:0.867;--p:40%"><img src="two/sit-2.jpg" loading="lazy" alt="ท่านั่ง รุ่น 2"><img class="was" src="two/sit-1.jpg" loading="lazy" alt="ท่านั่ง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="40" aria-label="เลื่อนเทียบ ท่านั่ง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div>
-<div class="rowc"><figure class="cmp " style="--a:1.478;--p:32%"><img src="two/lie-2.jpg" loading="lazy" alt="ท่าหมอบ รุ่น 2"><img class="was" src="two/lie-1.jpg" loading="lazy" alt="ท่าหมอบ รุ่น 1"><input type="range" min="0" max="100" step=".1" value="32" aria-label="เลื่อนเทียบ ท่าหมอบ"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp " style="--a:1.417;--p:50%"><img src="two/curl-2.jpg" loading="lazy" alt="ขดตัวนอน รุ่น 2"><img class="was" src="two/curl-1.jpg" loading="lazy" alt="ขดตัวนอน รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ ขดตัวนอน"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div></section>
-<section class="in" id="kittens"><h2>จากแรกเกิดจนโต</h2><p>ขนาดเทียบกันจริงทุกตัว แต่ละส่วนโตไม่พร้อมกัน แรกเกิดหัวใหญ่ราวสี่ในสิบของตอนโต แต่ขายาวแค่สองในสิบ</p>
-<div class="fam" tabindex="0" role="group" aria-label="แมวหกวัย เรียงจากแรกเกิดถึงโตเต็มวัย"><div><img src="fam.jpg" width="3531" height="930" loading="lazy" alt="วิเชียรมาศหกวัยยืนเรียงกัน ตัวขาวตอนแรกเกิด แล้วหู จมูก เท้า และหางเข้มขึ้นทีละน้อย"><ol><li style="left:5.30%">แรกเกิด<small>หัวกว้าง 3.8 ซม.</small></li><li style="left:14.74%">2 สัปดาห์<small>หัวกว้าง 4.8 ซม.</small></li><li style="left:25.09%">4 สัปดาห์<small>หัวกว้าง 5.9 ซม.</small></li><li style="left:39.31%">8 สัปดาห์<small>หัวกว้าง 7.4 ซม.</small></li><li style="left:59.78%">4 เดือน<small>หัวกว้าง 8.7 ซม.</small></li><li style="left:85.08%">โตเต็มวัย<small>หัวกว้าง 9.7 ซม.</small></li></ol></div></div>
+<section class="in" id="films"><h2>เดิน วิ่ง กระโดด</h2><div class="films">
+<div><video data-src="walk-layers.mp4" poster="film/walk-layers.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมวเดิน ขนเปิดออกเป็นกล้ามเนื้อแล้วเป็นกระดูก"></video><p><span class="v">รุ่น 1</span>ขน กล้ามเนื้อ กระดูก ในการเดินรอบเดียว</p></div>
+<div><video data-src="walk.mp4" poster="film/walk.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศเดิน"></video><p><span class="v">รุ่น 1</span>เดิน ก้าวละ 40 ซม.</p></div>
+<div><video data-src="run.mp4" poster="film/run.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศวิ่ง"></video><p><span class="v">รุ่น 1</span>วิ่ง ราว 2.3 เมตรต่อวินาที แล้วช้าลงสี่เท่า</p></div>
+<div><video data-src="jump.mp4" poster="film/jump.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศกระโดด"></video><p><span class="v">รุ่น 1</span>กระโดด สูงราว 20 ซม.</p></div></div></section>
+<section class="in" id="kittens"><h2>จากแรกเกิดจนโต</h2><p>ขนาดเทียบกันจริงทุกตัว ตัวเลขคือความกว้างของหัว แต่ละส่วนโตไม่พร้อมกัน แรกเกิดหัวใหญ่ราวสี่ในสิบของตอนโต แต่ขายาวแค่สองในสิบ</p>
+<div class="fam"><img src="fam.jpg" width="3531" height="930" loading="lazy" alt="วิเชียรมาศหกวัยยืนเรียงกัน ตัวขาวตอนแรกเกิด แล้วหู จมูก เท้า และหางเข้มขึ้นทีละน้อย"><ol><li style="left:5.30%">แรกเกิด<small>3.8 ซม.</small></li><li style="left:14.74%">2 สัปดาห์<small>4.8 ซม.</small></li><li style="left:25.09%">4 สัปดาห์<small>5.9 ซม.</small></li><li style="left:39.31%">8 สัปดาห์<small>7.4 ซม.</small></li><li style="left:59.78%">4 เดือน<small>8.7 ซม.</small></li><li style="left:85.08%">โตเต็มวัย<small>9.7 ซม.</small></li></ol></div>
+<ol class="each"><li><i role="img" aria-label="วิเชียรมาศ แรกเกิด ทั้งตัว" style="--x0:80;--y0:754;--x1:304;--y1:930"></i>แรกเกิด<small>3.8 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 2 สัปดาห์ ทั้งตัว" style="--x0:378;--y0:718;--x1:670;--y1:930"></i>2 สัปดาห์<small>4.8 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 4 สัปดาห์ ทั้งตัว" style="--x0:745;--y0:503;--x1:1032;--y1:930"></i>4 สัปดาห์<small>5.9 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 8 สัปดาห์ ทั้งตัว" style="--x0:1109;--y0:370;--x1:1667;--y1:930"></i>8 สัปดาห์<small>7.4 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 4 เดือน ทั้งตัว" style="--x0:1749;--y0:194;--x1:2473;--y1:930"></i>4 เดือน<small>8.7 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ โตเต็มวัย ทั้งตัว" style="--x0:2555;--y0:16;--x1:3453;--y1:930"></i>โตเต็มวัย<small>9.7 ซม.</small></li></ol>
 <div class="six"><figure><img src="age/n0.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ แรกเกิด"><figcaption>แรกเกิด</figcaption></figure><figure><img src="age/w2.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 2 สัปดาห์"><figcaption>2 สัปดาห์</figcaption></figure><figure><img src="age/w4.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 4 สัปดาห์"><figcaption>4 สัปดาห์</figcaption></figure><figure><img src="age/w8.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 8 สัปดาห์"><figcaption>8 สัปดาห์</figcaption></figure><figure><img src="age/m4.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 4 เดือน"><figcaption>4 เดือน</figcaption></figure><figure><img src="age/adult.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ โตเต็มวัย"><figcaption>โตเต็มวัย</figcaption></figure></div>
-<div class="why flip"><figure class="cmp " style="--a:1.000;--p:50%"><img src="age/grown.jpg" loading="lazy" alt="ลูกแมวแปดสัปดาห์ หัวโต ตาโต ปากสั้น ขาป้อม"><img class="was" src="age/shrunk.jpg" loading="lazy" alt="แมวโตที่ย่อทั้งตัวจนสูงเท่าลูกแมว หัวเล็ก ปากยาว"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ ย่อแมวโตกับลูกแมว"><i><b class="l">ย่อแมวโต</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">ลูกแมว</b></i></figure><div><h3>ลูกแมวไม่ใช่แมวตัวเล็ก</h3><p>ซ้ายคือแมวโตที่ย่อลงทั้งตัว ขวาคือแปดสัปดาห์ที่แต่ละส่วนย่อตามขนาดที่มีคนวัดจากลูกแมวจริง</p><p>หัวโต ตาโต ปากสั้น หูใหญ่กว่าสัดส่วน ขาป้อม</p></div></div>
-<div class="why"><div><h3>ผิวเย็นตรงไหน ขนเข้มตรงนั้น</h3><p>วิเชียรมาศมียีนแบบเดียวกับกระต่าย Himalayan เม็ดสีทำงานเฉพาะตรงที่ผิวเย็น ในท้องแม่อุ่นทั่วตัว ลูกจึงเกิดมาขาว ออกมาแล้วหู จมูก เท้า และหางเย็นก่อน จึงเข้มก่อน</p>
-<div class="key" role="img" aria-label="แถบสี น้ำเงินคือเย็น ส้มคืออุ่น"></div><div><span>26 °C</span><span>38 °C</span></div>
-<p>ในห้อง 25 °C คำนวณได้ลำตัว 37.6 ปลายหู 26.5 อุ้งเท้าหน้า 27.3 ปลายหาง 26.6 °C</p></div>
-<figure class="cmp " style="--a:1.454;--p:50%"><img src="two/side-2.jpg" loading="lazy" alt="แมวตัวเดียวกันมีขน หู เท้า และหางเข้ม"><img class="was" src="two/heat.jpg" loading="lazy" alt="ผิวแมวเป็นสีตามความอุ่น ลำตัวส้ม หู เท้า และหางน้ำเงิน"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ ความอุ่นของผิวกับสีขน"><i><b class="l">ผิว</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">ขน</b></i></figure></div></section>
+<div class="why"><div class="pair" style="--a:1"><figure><img src="age/shrunk.jpg" loading="lazy" alt="แมวโตที่ย่อทั้งตัวจนสูงเท่าลูกแมว หัวเล็ก ปากยาว"><figcaption>ย่อแมวโต</figcaption></figure><figure><img src="age/grown.jpg" loading="lazy" alt="ลูกแมวแปดสัปดาห์ หัวโต ตาโต ปากสั้น ขาป้อม"><figcaption>ลูกแมว 8 สัปดาห์</figcaption></figure></div><div><h3>ลูกแมวไม่ใช่แมวตัวเล็ก</h3><p>ซ้ายคือแมวโตที่ย่อลงทั้งตัว ขวาคือแปดสัปดาห์ที่แต่ละส่วนย่อตามขนาดที่มีคนวัดจากลูกแมวจริง</p><p>หัวโต ตาโต ปากสั้น หูใหญ่กว่าสัดส่วน ขาป้อม</p></div></div></section>
+<section class="in" id="cool" style="padding-top:0"><h2>ผิวเย็นตรงไหน ขนเข้มตรงนั้น</h2>
+<div class="two"><p>วิเชียรมาศมียีนแบบเดียวกับกระต่าย Himalayan เม็ดสีทำงานเฉพาะตรงที่ผิวเย็น ในท้องแม่อุ่นทั่วตัว ลูกจึงเกิดมาขาว ออกมาแล้วหู จมูก เท้า และหางเย็นก่อน จึงเข้มก่อน</p>
+<div><div class="key" role="img" aria-label="แถบสี น้ำเงินคือเย็น ส้มคืออุ่น"></div><div><span>26 °C</span><span>38 °C</span></div><p>ในห้อง 25 °C คำนวณได้ลำตัว 37.6 ปลายหู 26.5 อุ้งเท้าหน้า 27.3 ปลายหาง 26.6 °C</p></div></div>
+<div class="pair" style="--a:1.4545"><figure><img src="two/heat.jpg" loading="lazy" alt="ผิวแมวเป็นสีตามความอุ่น ลำตัวส้ม หู เท้า และหางน้ำเงิน"><figcaption>ผิว</figcaption></figure><figure><img src="two/side-2.jpg" loading="lazy" alt="แมวตัวเดียวกันมีขน หู เท้า และหางเข้ม"><figcaption>ขน</figcaption></figure></div></section>
+<section class="in" id="turn" style="padding-top:0"><h2>หมุนดูได้</h2><p>กดที่ภาพ แล้วลากเพื่อหมุน ทั้งสามตัวยังเป็นรุ่น 1</p>
+<button class="live" style="--a:1.6" data-src="cat.html" data-t="แมววิเชียรมาศรุ่น 1 สามมิติ"><img src="walking.jpg" loading="lazy" alt="แมววิเชียรมาศรุ่น 1 สามมิติ"><span>หมุนดู สั่งให้เดิน</span></button>
+<div class="g2"><div><button class="live" style="--a:1.4545" data-src="skeleton.html" data-t="โครงกระดูกแมวสามมิติ"><img src="plate-bones.jpg" loading="lazy" alt="โครงกระดูกแมวสามมิติ"><span>หมุนดูกระดูก</span></button><p>แตะชิ้นไหนก็ได้เพื่ออ่านชื่อ</p></div><div id="game"><button class="live" style="--a:1.4545" data-src="game/index.html" data-t="แมวตัวเบาสำหรับเกม"><img src="game-cat.jpg" loading="lazy" alt="แมวตัวเบาสำหรับเกม"><span>หมุนดูตัวเบา</span></button><p>ตัวเบาสำหรับเกม เจ็ดท่า <a href="game/siamese.glb" download>เอาไฟล์ .glb 2.8 MB</a></p></div></div></section>
+<section class="night" id="compare"><div class="in"><h2>เทียบกับรุ่น 1</h2><p>ลากเส้นไปซ้ายขวา ซ้ายรุ่น 1 ขวารุ่น 2 มุมเดียวกัน แสงเดียวกัน</p>
+<figure class="cmp" style="--a:1.250;--p:50%" id="face"><img src="r01/front-after.jpg" loading="lazy" alt="รุ่น 2 จากด้านหน้า ปากกลืนไปกับแก้ม"><img class="was" src="r01/front-before.jpg" loading="lazy" alt="รุ่น 1 จากด้านหน้า ปากนูนเป็นก้อน ตาแคบ"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ หน้าตรง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure>
+<div class="rowc"><figure class="cmp" style="--a:1.000;--p:50%"><img src="r01/three-after.jpg" loading="lazy" alt="มุมเฉียง รุ่น 2"><img class="was" src="r01/three-before.jpg" loading="lazy" alt="มุมเฉียง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ มุมเฉียง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp" style="--a:1.000;--p:50%"><img src="r01/side-after.jpg" loading="lazy" alt="หน้าด้านข้าง รุ่น 2"><img class="was" src="r01/side-before.jpg" loading="lazy" alt="หน้าด้านข้าง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ หน้าด้านข้าง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div>
+<dl class="num"><div><dt>ร่องข้างปาก</dt><dd><s>11.7 →</s> 2.7 มม.</dd><small>ยิ่งลึก ปากยิ่งดูนูน แมวจริงแทบไม่มี</small></div><div><dt>ปากล้ำหน้าแก้ม</dt><dd><s>32.7 →</s> 18.8 มม.</dd><small>วัดตรงที่ล้ำมากที่สุด</small></div><div><dt>ตาเปิด สูงต่อกว้าง</dt><dd><s>0.62 →</s> 0.94</dd><small>แมวจริง 0.78 ถึง 0.92</small></div><div><dt>กะโหลก ยาวต่อกว้าง</dt><dd><s>1.70 →</s> 1.31</dd><small>แมวจริงราว 1.35 ถึง 1.45</small></div></dl></div></section>
+<section class="in" id="body"><h2>ยืน นั่ง หมอบ ขดตัว</h2><p>แก้เฉพาะหัว ลำตัว ขา และหางยังเป็นรูปทรงของรุ่น 1</p>
+<div class="rowc" style="margin-top:0"><figure class="cmp" style="--a:1.454;--p:34%"><img src="two/side-2.jpg" loading="lazy" alt="ท่ายืน รุ่น 2"><img class="was" src="two/side-1.jpg" loading="lazy" alt="ท่ายืน รุ่น 1"><input type="range" min="0" max="100" step=".1" value="34" aria-label="เลื่อนเทียบ ท่ายืน"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp" style="--a:0.867;--p:40%"><img src="two/sit-2.jpg" loading="lazy" alt="ท่านั่ง รุ่น 2"><img class="was" src="two/sit-1.jpg" loading="lazy" alt="ท่านั่ง รุ่น 1"><input type="range" min="0" max="100" step=".1" value="40" aria-label="เลื่อนเทียบ ท่านั่ง"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div>
+<div class="rowc"><figure class="cmp" style="--a:1.478;--p:32%"><img src="two/lie-2.jpg" loading="lazy" alt="ท่าหมอบ รุ่น 2"><img class="was" src="two/lie-1.jpg" loading="lazy" alt="ท่าหมอบ รุ่น 1"><input type="range" min="0" max="100" step=".1" value="32" aria-label="เลื่อนเทียบ ท่าหมอบ"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure><figure class="cmp" style="--a:1.417;--p:50%"><img src="two/curl-2.jpg" loading="lazy" alt="ขดตัวนอน รุ่น 2"><img class="was" src="two/curl-1.jpg" loading="lazy" alt="ขดตัวนอน รุ่น 1"><input type="range" min="0" max="100" step=".1" value="50" aria-label="เลื่อนเทียบ ขดตัวนอน"><i><b class="l">รุ่น 1</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><b class="r">รุ่น 2</b></i></figure></div></section>
 <section class="in" id="free"><h2>เอาไปใช้ได้</h2><p>โค้ดทั้งหมด โมเดล และภาพ เปิดให้ทุกคน</p><p>โค้ดเป็น MIT ตัวแมวเป็น CC BY 4.0 เอาไปใช้ แก้ หรือขายงานที่ทำจากแมวตัวนี้ได้ ขอแค่บอกที่มา</p>
-<p class="go"><a href="https://github.com/laris-co/wichianmat">โค้ดบน GitHub</a><a href="https://github.com/laris-co/wichianmat/wiki">Wiki: สร้างเอง และสิ่งที่เรียนรู้</a><a href="game/siamese.glb" download>ตัวเบาสำหรับเกม .glb</a></p></section>
+<p class="go-out"><a href="https://github.com/laris-co/wichianmat">โค้ดบน GitHub</a><a href="https://github.com/laris-co/wichianmat/wiki">Wiki: สร้างเอง และสิ่งที่เรียนรู้</a><a href="game/siamese.glb" download>ตัวเบาสำหรับเกม .glb</a></p></section>
 <section class="in" id="history"><h2>History</h2>
 <article class="step"><div><time datetime="2026-12-28">28 ธันวาคม 2026</time><h3>รุ่น 2 รอบ 2: ลูกแมว</h3></div><ul><li>ย่อแต่ละส่วนตามขนาดที่มีคนวัดจากลูกแมวจริง ไม่ได้ย่อทั้งตัวเท่ากัน</li><li>คำนวณความเย็นของผิวก่อน แล้วให้ความเย็นบอกว่าตรงไหนเข้มก่อน</li></ul></article>
 <article class="step"><div><time datetime="2026-12-28">28 ธันวาคม 2026</time><h3>รุ่น 2 รอบ 1: หน้าใหม่</h3></div><ul><li>รุ่น 1 ใช้ความยาวกะโหลกของแมวสยามสายประกวด ตัวเลขถูก แต่คนละแบบกับวิเชียรมาศไทย</li><li>วัดหน้าใหม่จากจุดบนรูปแมวไทย 13 รูป</li><li>ปากเดิมเป็นก้อนวางบนหน้า ตอนนี้เป็นกรวยเดียวที่โตออกมาจากแก้ม</li><li>หน้าเดิมดูดุเพราะช่องตาเตี้ย ตอนนี้ใช้ขอบตาที่วัดจากตาแมวจริงเก้าดวง</li></ul></article>
-<article class="step" id="v1"><div><time datetime="2026-12-27">27 ธันวาคม 2026</time><h3>รุ่น 1: แมวทั้งตัว</h3></div><p>กระดูก กล้ามเนื้อ ขน และการเดิน ทุกอย่างข้างล่างนี้ยังเป็นแมวรุ่น 1</p></article>
-<button class="live" style="--a:1.6" data-src="cat.html" data-t="แมววิเชียรมาศรุ่น 1 สามมิติ"><img src="walking.jpg" loading="lazy" alt="แมววิเชียรมาศรุ่น 1 สามมิติ"><span>หมุนดู สั่งให้เดิน</span></button>
-<div class="g2"><div><video data-src="walk-layers.mp4" poster="film/walk-layers.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมวเดิน ขนเปิดออกเป็นกล้ามเนื้อแล้วเป็นกระดูก"></video><p>ขน กล้ามเนื้อ กระดูก ในการเดินรอบเดียว</p></div><div><video data-src="walk.mp4" poster="film/walk.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศเดิน"></video><p>เดิน ก้าวละ 40 ซม.</p></div><div><video data-src="run.mp4" poster="film/run.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศวิ่ง"></video><p>วิ่ง ราว 2.3 เมตรต่อวินาที แล้วช้าลงสี่เท่า</p></div><div><video data-src="jump.mp4" poster="film/jump.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศกระโดด"></video><p>กระโดด สูงราว 20 ซม.</p></div>
-<div><button class="live" style="--a:1.4545" data-src="skeleton.html" data-t="โครงกระดูกแมวสามมิติ"><img src="plate-bones.jpg" loading="lazy" alt="โครงกระดูกแมวสามมิติ"><span>หมุนดูกระดูก</span></button><p>แตะชิ้นไหนก็ได้เพื่ออ่านชื่อ</p></div><div id="game"><button class="live" style="--a:1.4545" data-src="game/index.html" data-t="แมวตัวเบาสำหรับเกม"><img src="game-cat.jpg" loading="lazy" alt="แมวตัวเบาสำหรับเกม"><span>หมุนดูตัวเบา</span></button><p>ตัวเบาสำหรับเกม เจ็ดท่า <a href="game/siamese.glb" download>เอาไฟล์ .glb 2.8 MB</a></p></div></div>
-<div class="g1"><img src="four-colours.jpg" width="2000" height="640" loading="lazy" style="border-radius:12px" alt="แต้มสีซีล ช็อกโกแลต บลู และไลแลค"><p>แต้มสีสี่แบบ ซีล ช็อกโกแลต บลู ไลแลค</p></div></section>
-<section class="in" id="not-yet"><h2>ที่ยังไม่ตรงของจริง</h2><ul style="margin:0;padding-left:1.2em;max-width:64ch"><li>รุ่น 2 ยังไม่มีหนังเดิน วิ่ง กระโดด และยังไม่มีตัวหมุนดู</li><li>ตายังชิดกันกว่าแมวไทยจริงนิดหนึ่ง และปลายหูมีปุ่มเล็ก ๆ</li><li>ลูกแมวใช้ท่าของแมวโต แรกเกิดจริงยังยกหัวแบบนี้ไม่ไหว</li><li>ความเย็นของผิวมาจากการคำนวณ เทียบกับภาพถ่ายความร้อนของแมวจริงแล้วลำดับตรงกัน แต่ปลายหูเย็นกว่าจริง 3 ถึง 6 °C</li></ul><p style="margin-top:28px;color:var(--soft);font-size:15px">แมวทุกตัวในหน้านี้เป็นโมเดลสามมิติที่ AI ปั้น</p></section>
+<article class="step" id="v1"><div><time datetime="2026-12-27">27 ธันวาคม 2026</time><h3>รุ่น 1: แมวทั้งตัว</h3></div><p>กระดูก กล้ามเนื้อ ขน และการเดิน แต้มสีสี่แบบ</p></article>
+<img src="four-colours.jpg" width="2000" height="640" loading="lazy" style="border-radius:12px" alt="แต้มสีซีล ช็อกโกแลต บลู และไลแลค"></section>
+<section class="in" id="not-yet" style="padding-top:0"><h2>ที่ยังไม่ตรงของจริง</h2><ul class="plain"><li>รุ่น 2 ยังไม่มีหนังเดิน วิ่ง กระโดด และยังไม่มีตัวหมุนดู</li><li>ตายังชิดกันกว่าแมวไทยจริงนิดหนึ่ง และปลายหูมีปุ่มเล็ก ๆ</li><li>ลูกแมวใช้ท่าของแมวโต แรกเกิดจริงยังยกหัวแบบนี้ไม่ไหว</li><li>ความเย็นของผิวมาจากการคำนวณ เทียบกับภาพถ่ายความร้อนของแมวจริงแล้วลำดับตรงกัน แต่ปลายหูเย็นกว่าจริง 3 ถึง 6 °C</li></ul><p class="fine">แมวทุกตัวในหน้านี้เป็นโมเดลสามมิติที่ AI ปั้น</p></section>
 <section class="in" id="with" style="padding-top:0"><h2>ร่วมทำกับ</h2><ul class="with"><li><a href="https://github.com/ARRA-01"><img src="partners/ar-ra-01.png" width="80" height="80" loading="lazy" alt=""><span><b>AR-RA 01</b><u>GitHub</u></span></a></li><li><a href="https://laris.co/"><img src="partners/laris-labs.png" width="80" height="80" loading="lazy" alt=""><span><b>Laris Labs</b><u>laris.co</u></span></a></li><li><a href="https://catlab.space/"><img src="partners/cat-lab.png" width="80" height="80" loading="lazy" alt=""><span><b>Cat Lab</b><u>catlab.space</u></span></a></li><li><a href="https://www.google.com/maps/search/?api=1&amp;query=13.75883%2C100.51503"><img src="partners/phone-booth.png" width="80" height="80" loading="lazy" alt=""><span><b>Phone Booth</b><u>แผนที่ร้าน</u></span></a></li></ul>
-<p style="margin-top:28px;color:var(--soft);font-size:15px">ชื่อและโลโก้เป็นของเจ้าของแต่ละราย</p></section>
+<p class="fine">ชื่อและโลโก้เป็นของเจ้าของแต่ละราย</p></section>
 </main><script>
-document.querySelectorAll('.cmp input').forEach(i=>{const s=()=>i.parentNode.style.setProperty('--p',i.value+'%');i.addEventListener('input',s)});
-{const i=document.querySelector('header input'),f=i.parentNode,end=innerWidth>innerHeight?64:50;let go=!matchMedia('(prefers-reduced-motion:reduce)').matches,t0;const put=v=>{i.value=v;f.style.setProperty('--p',v+'%')};put(end);
-i.addEventListener('pointerdown',()=>go=false);i.addEventListener('keydown',()=>go=false);
-if(go&&scrollY<200)requestAnimationFrame(function w(t){if(!go)return;t0??=t;const x=Math.min(1,(t-t0)/2200),e=x<.5?4*x**3:1-(-2*x+2)**3/2;put(96+(end-96)*e);if(x<1)requestAnimationFrame(w)})}
+document.querySelectorAll('.cmp input').forEach(i=>i.addEventListener('input',()=>i.parentNode.style.setProperty('--p',i.value+'%')));
 document.querySelectorAll('.live').forEach(b=>b.addEventListener('click',()=>{const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.dataset.t;f.allow='fullscreen';const d=document.createElement('div');d.className='live';d.style.cssText=b.style.cssText+';cursor:auto';d.append(f);b.replaceWith(d)}));
 const see=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src)v.pause()}),{rootMargin:'200px'});document.querySelectorAll('video').forEach(v=>see.observe(v));
+{const rail=document.querySelector('.rail'),links=[...rail.querySelectorAll('ol a')],parts=links.map(a=>document.querySelector(a.hash)),up=rail.querySelector('.up'),down=rail.querySelector('.down'),now=rail.querySelector('.now'),last=links.length-1;let k=-2;
+const look=()=>{let i=-1;parts.forEach((p,j)=>{if(p.getBoundingClientRect().top<=innerHeight*.4)i=j});if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=last;if(i===k)return;k=i;
+links.forEach((a,j)=>{a.classList.toggle('past',j<i);j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+rail.style.setProperty('--at',Math.max(0,i)/last);up.href=i>0?links[i-1].hash:'#top';down.href=i<last?links[i+1].hash:'#top';down.classList.toggle('end',i===last);down.setAttribute('aria-label',i<last?'ลงไป '+links[i+1].textContent:'กลับขึ้นบนสุด')};
+const open=o=>{rail.classList.toggle('open',o);now.setAttribute('aria-expanded',o)};
+addEventListener('scroll',look,{passive:true});addEventListener('resize',look);look();
+now.addEventListener('click',()=>open(!rail.classList.contains('open')));links.forEach(a=>a.addEventListener('click',()=>open(false)));
+document.addEventListener('click',e=>{if(!rail.contains(e.target))open(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rail.classList.contains('open')){open(false);now.focus()}})}
 </script></html>
