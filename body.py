@@ -414,7 +414,7 @@ def sew(vh, fh, vb, fb):
 FINE = float(os.environ.get('FINE', '.05'))
 
 def clay_head():
-    gh = Clay((-5.1, HEAD[1] - 12.3, HEAD[2] - 8.2), (5.1, -7.2, HEAD[2] + 5.8), FINE)
+    gh = Clay((-5.5, HEAD[1] - 10.9, HEAD[2] - 8.2), (5.5, -7.2, HEAD[2] + 5.8), FINE)
     common(gh)
     HF.add_head(gh)
     v, f = biggest(*gh.mesh())
@@ -422,7 +422,7 @@ def clay_head():
 
 def clay_face():
     """eyes, nose and mouth once more, at a quarter of a millimetre: lid edges need it"""
-    gf = Clay((-3.4, HEAD[1] - 13.5, HEAD[2] - 6.5), (3.4, HEAD[1] - 6.4, HEAD[2] + 3.1),
+    gf = Clay((-3.8, HEAD[1] - 10.6, HEAD[2] - 5.9), (3.8, HEAD[1] - 4.0, HEAD[2] + 3.1),
               .027)
     HF.add_head(gf)
     return gf
@@ -450,9 +450,9 @@ def finish(v, f, head_, gf):
     q = tohead(v)
     x = np.abs(q[:, 0])
     v, f = refine(v, f,
-                  ((np.abs(rim(q)) < .16) | ((q[:, 1] > 8.4) & (x < .80) & (q[:, 2] > -.5) &
-                                             (q[:, 2] < .80)) |
-                   ((q[:, 1] > 7.2) & (x < 1.7) &
+                  ((np.abs(rim(q)) < .16) | ((q[:, 1] > 6.9) & (x < .92) & (q[:, 2] > -.75) &
+                                             (q[:, 2] < .85)) |
+                   ((q[:, 1] > 5.8) & (x < 1.7) &
                     (np.abs(q[:, 2] - I(*HF.MOUTH.T)(np.clip(x, 0, 1.9))) < .16))) & up_())
     from scipy.sparse import coo_matrix
     e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
@@ -464,8 +464,8 @@ def finish(v, f, head_, gf):
     if gf is not None:
         hi = gf.lo + gf.h*(np.array(gf.D.shape) - 1)
         edge_ = np.minimum(v - gf.lo, hi - v).min(1)
-        k = np.nonzero((edge_ > .15) & (tohead(v)[:, 1] > 4.6))[0]
-        w = (sm((edge_[k] - .15)/.4)*sm((tohead(v[k])[:, 1] - 4.6)/.6))[:, None]
+        k = np.nonzero((edge_ > .15) & (tohead(v)[:, 1] > 3.3))[0]
+        w = (sm((edge_[k] - .15)/.4)*sm((tohead(v[k])[:, 1] - 3.3)/.6))[:, None]
         for _ in range(2):
             u = onto(gf, v[k])
             v[k] = v[k]*(1-w) + u*w

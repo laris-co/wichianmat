@@ -175,9 +175,9 @@ def skin(nm, bare):
                  k['light'] if bare else k['mid'])
     base = base if bare else M.mix(
         M.n('MapRange', Value=pt, From_Min=.45, From_Max=.95).outputs[0], base, k['point'])
-    base = M.mix(no, base, k['nose'])
+    base = M.mix(no, base, M.mix(.28, k['nose'], (.004, .003, .003, 1)))
     base = M.mix(rim, base, (*lin('#1a1311'), 1))
-    base = M.mix(haw, base, (*lin('#6f6564'), 1))
+    base = M.mix(haw, base, (*lin('#5d4c48'), 1))
     vr = M.n('TexVoronoi', feature='SMOOTH_F1', Vector=M.n('TexCoord').outputs['Object'],
              Scale=470.)
     bp = M.n('Bump', Strength=M.math('MULTIPLY', no, .55), Distance=.0016,
@@ -239,7 +239,7 @@ sx = M.n('SeparateXYZ', Vector=tc)
 X, Y = sx.outputs[0], sx.outputs[1]
 r = M.math(
     'DIVIDE',
-    M.math('SQRT', M.math('ADD', M.math('MULTIPLY', X, X), M.math('MULTIPLY', Y, Y))), .80)
+    M.math('SQRT', M.math('ADD', M.math('MULTIPLY', X, X), M.math('MULTIPLY', Y, Y))), .87)
 inv = M.math('DIVIDE', 1., M.math('MAXIMUM', r, .05))
 ux, uy = M.math('MULTIPLY', X, inv), M.math('MULTIPLY', Y, inv)
 
@@ -254,8 +254,8 @@ rp.name = 'Iris'
 e = rp.color_ramp
 e.elements[0].position, e.elements[0].color = .26, (*lin('#363f49'), 1)
 e.elements[1].position, e.elements[1].color = 1.0, (*lin('#0a0c12'), 1)
-for p, c in ((.36, '#566680'), (.50, '#7690b1'), (.66, '#8ca6c4'), (.80, '#6d88ab'),
-             (.91, '#435a7c'), (.965, '#1b2433')):
+for p, c in ((.36, '#566680'), (.50, '#7690b1'), (.70, '#8ca6c4'), (.88, '#7592b4'),
+             (.955, '#506a8e'), (.985, '#1b2433')):
     q = e.elements.new(p)
     q.color = (*lin(c), 1)
 f1 = M.n('MapRange', Value=fib(11., 3.4, 3.), From_Min=.34, From_Max=.70, To_Min=.86,
@@ -382,8 +382,8 @@ for i, (s, n) in enumerate(((1, 'L'), (-1, 'R'))):
     # a cat's eye is not a painted ball: flat iris 4.5 mm behind a clear dome 17 mm wide (local z looks out, radius 1)
     for q in o.data.vertices:
         r = math.hypot(q.co.x, q.co.y)
-        if q.co.z > .592:
-            q.co.z = .585 + .085*(1 - (r/.806)**2)
+        if q.co.z > .560:
+            q.co.z = .553 + .100*(1 - (r/.828)**2)
     dm = bpy.data.meshes.new('Cornea.' + n)
     rr = [i/40*.845 for i in range(41)]
     vs = [(0, 0, 1.10)] + [(r*math.cos(a), r*math.sin(a), .20 + math.sqrt(.81 - r*r))

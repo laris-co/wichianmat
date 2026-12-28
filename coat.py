@@ -67,15 +67,23 @@ FADE_Y = [
     -3.1, -2.5, -2.0, -1.6, -1.3, -1.0, -.7, -.4, 0, .35, .7, 1, 1.3, 1.6, 1.95, 2.5, 3.1
 ]
 FADE_L = A(  # lightness (L* 0..100) of the coat of the face, by distance from the middle (across) and below the eyes (down), in half eye distances: measured on photographs of a real adult Thai cat, left and right averaged and smoothed
-    [87, 87, 87, 86, 85, 84, 84, 85, 87], [87, 86, 84, 81, 79, 78, 78, 82, 86],
-    [74, 73, 68, 64, 62, 62, 64, 71, 80], [45, 46, 53, 61, 63, 63, 62, 65, 75],
-    [29, 31, 46, 59, 63, 62, 57, 57, 68], [21, 24, 45, 58, 61, 60, 55, 50, 62],
-    [15, 20, 37, 53, 59, 58, 51, 47, 60], [9, 16, 25, 36, 45, 50, 48, 46, 60],
-    [8, 9, 14, 20, 26, 32, 39, 47, 64], [8, 9, 14, 18, 23, 29, 38, 49, 68],
-    [8, 9, 13, 17, 21, 30, 41, 55, 73], [9, 10, 13, 17, 22, 33, 46, 61, 77],
-    [10, 10, 13, 18, 24, 37, 53, 67, 80], [10, 11, 14, 21, 30, 43, 58, 72, 82],
-    [10, 11, 16, 26, 38, 52, 65, 78, 84], [13, 16, 27, 43, 55, 65, 75, 82, 86],
-    [42, 46, 55, 65, 72, 77, 82, 86, 87])
+[90, 90, 90, 90, 89, 88, 86, 87, 88],
+    [89, 88, 88, 85, 83, 80, 79, 83, 87],
+    [78, 77, 74, 71, 69, 68, 69, 75, 84],
+    [58, 57, 57, 62, 65, 65, 63, 67, 77],
+    [29, 33, 47, 57, 62, 63, 59, 60, 70],
+    [20, 25, 55, 67, 68, 64, 58, 55, 64],
+    [15, 20, 43, 64, 65, 59, 53, 50, 61],
+    [10, 14, 24, 43, 53, 51, 49, 48, 61],
+    [9, 13, 18, 29, 28, 41, 50, 55, 66],
+    [9, 13, 21, 19, 24, 38, 52, 61, 72],
+    [9, 10, 17, 18, 27, 45, 60, 68, 76],
+    [11, 11, 19, 21, 34, 52, 66, 73, 80],
+    [11, 12, 31, 36, 43, 58, 71, 78, 83],
+    [14, 20, 39, 46, 54, 66, 75, 81, 85],
+    [32, 32, 47, 56, 63, 72, 79, 84, 86],
+    [43, 49, 59, 68, 74, 79, 83, 86, 87],
+    [62, 68, 74, 79, 82, 84, 86, 87, 88])
 from palette import KIND, NAMES
 
 def tone():
@@ -116,27 +124,29 @@ def mask(p):
     q0 = tohead(p[k])
     q = np.c_[np.abs(q0[:, 0]), q0[:, 1:]]
     x, F, u = q.T
+    o = HF.long(q)
+    G = o[:, 1]
     ct, sn = np.cos(np.radians(18)), np.sin(np.radians(18))
-    ang = np.arctan2(q0[:, 0], u - .6 + .25*(6-F))
+    ang = np.arctan2(q0[:, 0], u - .6 + .25*(HF.EF + .05 - F))
     up = st(u, 1.7, 2.6)
     fan = np.cos(ang*23 + 1.4*cloud(q0, .6, 18)) + .7*np.cos(ang*51 + 2*cloud(q0, .9, 19))
     Y = ((F - HF.EF)*sn - (u - HF.EU)*ct)/HF.EX
-    S = x/HF.EX + .17*np.maximum(6 - F, 0)/HF.EX
+    S = x/HF.EX + .17*np.maximum(HF.EF + .05 - F, 0)/HF.EX
     S = S + .05*cloud(q0, .45, 21)
     Y = Y + .17*fan*up*st(Y, -2.4, -1.2) + .06*cloud(q0, .45, 23)*up
     mid_ = 1 - st(S, .75, 1.7)
     Y = Y + .27*st(-Y, .4, 1.2)*mid_
     m = np.clip(_fade.ev(np.clip(Y, -3.1, 3.1), np.clip(S, 0, 3.6)), 0, 1)
     m = m + .16*mid_*st(m, .62, .95)
-    m = m*(1 - st(u, -.8, -2.0)*(1 - st(F, 2.6, 6.0)))*st(
-        F, -.6, 2.6)*(1 - st(u, -2.4, -3.2)*
-                      (1 - st(F, 5.0, 6.2)))  # under the jaw it stops behind the chin
+    m = m*(1 - st(u, -.8, -2.0)*(1 - st(G, 2.6, 6.0)))*st(
+        G, -.6, 2.6)*(1 - st(u, -2.4, -3.2)*
+                      (1 - st(G, 5.0, 6.2)))  # under the jaw it stops behind the chin
     spur = .64*st(
-        bead(q, [(1.10, 3.80, 3.85, .36), (1.18, 4.25, 3.68, .34), (1.36, 4.75, 3.36, .28),
+        bead(o, [(1.10, 3.80, 3.85, .36), (1.18, 4.25, 3.68, .34), (1.36, 4.75, 3.36, .28),
                  (1.52, 5.15, 3.02, .22),
                  (1.62, 5.5, 2.70, .16)]) + .22*cloud(q0, 1.2, 25), 2.5, .2)
     trace = .20*st(
-        bead(q, [(2.30, 5.55, .90, .30), (2.95, 4.5, .75, .38), (3.45, 3.2, .50, .46),
+        bead(o, [(2.30, 5.55, .90, .30), (2.95, 4.5, .75, .38), (3.45, 3.2, .50, .46),
                  (3.70, 2.0, .30, .56)]) + .22*cloud(q0, 1.2, 24), 3.2, .3)
     de = np.concatenate(
         [_earT[s].query(p[k][q0[:, 0]*s >= 0], workers=6)[0] for s in (1, -1)])
@@ -144,19 +154,25 @@ def mask(p):
     dq[np.concatenate([np.nonzero(q0[:, 0]*s >= 0)[0] for s in (1, -1)])] = de
     back = .84*st(dq + .16*cloud(q0, 1.2, 26) + .08*cloud(q0, 3., 27),
                   np.interp(x, [.8, 2.2, 3.4], [.62, 1.05, 1.30]), -.12)
-    back = back*(1 - .72*st(F - (4.02 - .87*(x-.9)), .0, .75)*st(x, 1.0, 1.7))
+    back = back*(1 - .72*st(G - (4.02 - .87*(x-.9)), .0, .75)*st(x, 1.0, 1.7))
     m = 1 - (1-m)*(1-spur)*(1-back)*(
         1-trace
     )  # the ear is black down to its foot: a pointed spur runs from its inner foot toward the brow, a dark haze lies round the rest of the foot
     lip = (.17 + .04*
            cloud(q0, 2.2, 28))*np.exp(-np.abs(x/(.95 + .10*cloud(q0, 1.6, 30)))**2.2)*st(
-               u + .05*cloud(q0, 3., 29), -.95, -1.35)*st(u, -2.35, -1.45)*st(F, 6.2, 7.7)
+               u + .05*cloud(q0, 3., 29), -.95, -1.35)*st(u, -2.35, -1.45)*st(G, 6.2, 7.7)
     m = m*(1-lip)
-    d = q0 - A(0, 9.3, .08)
+    d = q0 - HF.TIP
     r = np.linalg.norm(d, axis=1)[:, None]
     d /= r + 1e-9
     m = m + 4*np.clip(m, 0, 1)*np.clip(1 - m, 0, 1)*(.018 + .030*st(m, .45, .8))*(
         cloud(d*(13 + .6*r), 1., 11) + cloud(d*(36 + 1.1*r), 1., 12))
+    for s in (1, -1):  # a paler crescent under each eye, widest near the nose: it makes the eye look large and round
+        U, V, c, n = HF.onball(q0 - A(s*HF.EX, HF.EF, HF.EU), s)
+        e_ = np.hypot(np.maximum(HF.edge(U, V, s), 0), np.maximum(n - bulge(c) - .15, 0)*1.6)
+        m = m*(1 - .42*(c > 0)*(n < HF.ER + 1.2)*st(e_ + .05*cloud(q0, 2.5, 31), .46, .10)*st(V, -.10, -.42)*st(U, .40, -.15))
+    row = np.arctan2(u + 1.02, np.maximum(x - .30, .02))
+    m = m + .10*np.cos(row*17 + 1.1*cloud(q0, 1.1, 32))*st(x, .75, 1.25)*st(x, 2.7, 1.7)*st(u, -.10, -.45)*st(u, -2.1, -1.5)*st(G, 6.0, 7.2)  # thin dark rows between the whiskers
     out[k] = np.clip(m, 0, 1.18)
     return out
 
@@ -274,7 +290,7 @@ def flow(p, n):
         p[:, 1], 15.0, 16.6)*st(p[:, 2], 18.5, 21.5)
     wt = (st(d, 2.6, 1.4)*(p[:, 1] > 15.5))[:, None]
     T = T*(1-wt) + wt*ta
-    r = q - A(0, 9.3, .08)
+    r = q - HF.TIP
     r /= np.linalg.norm(r, axis=1)[:, None] + 1e-9
     r[:, 2] -= .25*tuft(q)
     c, s = np.cos(PITCH), np.sin(PITCH)
@@ -288,7 +304,7 @@ BUST = 'BUST' in os.environ
 
 def tuft(q):
     """the band of longer pale hair in front of the ears"""
-    a = np.c_[np.abs(q[:, 0]), q[:, 1:]]
+    a = HF.long(np.c_[np.abs(q[:, 0]), q[:, 1:]])
     return st(
         bead(a, [(1.45, 3.95, 3.30, .42), (2.40, 3.30, 2.35, .50),
                  (3.35, 2.55, 1.30, .50)]), 1.5, .4)
@@ -374,12 +390,13 @@ def strands(p, n, d, L, lift, curve, K=6, jit=.13, lock=None, wave=.0, cl=None, 
     return S if cl is None else cling(S, p, n, cl)
 
 q = tohead(v)
+qo = HF.long(np.c_[np.abs(q[:, 0]), q[:, 1:]])  # the same places on the long head
 haw = np.zeros(len(v))
 for s in (1, -1):
     U, V_, c, n = HF.onball(q - A(s*HF.EX, HF.EF, HF.EU), s)
     haw = np.maximum(
         haw, (c > 0)*(n < HF.ER + .30)*(n > HF.ER - .25)*st(HF.edge(U, V_, s), .03, -.04)*
-        st(U, -.42, -.55))  # the third eyelid in the inner corner
+        st(np.hypot(U - HF.BLUE[0], V_ - HF.BLUE[1]), HF.BLUE[2] - .02, HF.BLUE[2] + .02)*st(U, -.45, -.60))  # the third eyelid in the inner corner
 D = smooth(f, flow(v, N), N, 14)
 P = points(v)
 o = lidrim(q)
@@ -387,19 +404,19 @@ up = v[:, 2] > 20
 o = np.where(up, o, 9.)
 face_ = up*st(q[:, 2], -3.6, -1.9)
 hd = st(
-    q[:, 1], 2.0, 5.0
+    qo[:, 1], 2.0, 5.0
 )*face_  # the face ends under the jaw: throat and chest carry the longer coat of the neck
 nu = q[:, 2]
 nx = np.abs(q[:, 0])
-nw = np.interp(nu, [-.60, -.55, -.44, -.34, -.27, -.18, -.08, .02, .12, .24],
-               [.0, .09, .14, .165, .21, .34, .48, .57, .605, .60])
+nw = np.interp(nu, [-.68, -.62, -.50, -.40, -.32, -.22, -.10, .02, .14, .30],
+               [.0, .10, .15, .185, .25, .42, .59, .69, .73, .71])
 nd = np.maximum(
     nx - nw,
     np.maximum(
         nu -
-        np.interp(nx, [0, .12, .26, .40, .52, .62], [.255, .250, .225, .170, .085, -.02]),
-        -.60 - nu))
-nd = np.maximum(nd, 8.70 - q[:, 1])
+        np.interp(nx, [0, .15, .31, .48, .62, .74], [.50, .49, .45, .36, .23, .06]),
+        -.68 - nu))
+nd = np.maximum(nd, 6.98 - q[:, 1])
 nl = np.where(up, st(nd, -.01, .09), 1.)
 L = np.full(len(v), 1.12)
 L += .22*st(v[:, 2], 20, 15.5)*(v[:, 2] > 13.5)
@@ -409,11 +426,11 @@ L += .10*st(v[:, 1], -6.5, -12.)*st(v[:, 2], 28, 22)*(
 L += .22*st(v[:, 1], 13.0, 17.0)*st(v[:, 2], 10, 15)*st(v[:, 2], 26,
                                                         21)  # belly, chest, breeches
 hw = st(q[:, 1], .2, 2.5)*st(v[:, 1], HEAD[1] + 1.65, HEAD[1] - .35)*face_
-face = np.interp(q[:, 1], [2, 4, 6, 7.5, 8.6, 9.2], [.74, .55, .38, .27, .19, .16])
+face = np.interp(qo[:, 1], [2, 4, 6, 7.5, 8.6, 9.2], [.74, .55, .38, .27, .19, .16])
 face = face*(1 - (1 - st(np.abs(q[:, 0]), .45, 1.2))*st(q[:, 2], -1.0, -.35)*
-             (1 - np.interp(q[:, 1], [4, 6, 8], [1, .75, .65]))) + .10*st(
-                 q[:, 2], -1.1, -1.6)*st(q[:, 1], 6.5, 8.)
-jowl = st(egg(np.c_[np.abs(q[:, 0]), q[:, 1:]], (3.0, 3.0, -1.5), (1.4, 2.4, 1.3)), 1.6, .4)
+             (1 - np.interp(qo[:, 1], [4, 6, 8], [1, .75, .65]))) + .10*st(
+                 q[:, 2], -1.1, -1.6)*st(qo[:, 1], 6.5, 8.)
+jowl = st(egg(qo, (3.0, 3.0, -1.5), (1.4, 2.4, 1.3)), 1.6, .4)
 L = L*(1-hw) + hw*(face + .36*tuft(q) + .38*jowl)
 lw = st(v[:, 2], 15, 9)
 L = L*(1-lw) + lw*.52
@@ -426,12 +443,13 @@ in_ = st(cu_, .10, -.06)*up
 P = np.maximum(P, .92*in_)
 L = L*(1 - .80*in_)
 L *= 1 - .42*st(
-    bead(np.c_[np.abs(q[:, 0]), q[:, 1:]], [(1.10, 3.95, 3.70, .30),
+    bead(qo, [(1.10, 3.95, 3.70, .30),
                                             (1.25, 3.30, 3.72, .36),
                                             (1.38, 2.60, 3.45, .34)]), 1.5, .4
 )*up  # round the inner foot of the ear the coat of the crown is short, so no tuft stands there
+L *= 1 - .30*st(nx, 1.5, .9)*st(nu, 2.9, 3.4)*st(q[:, 1], .6, 1.4)*st(q[:, 1], 4.0, 3.2)*up  # the crown is sleek: from the front one sees one level line from ear to ear
 lipf = st(nx, .35, .75)*st(nu - np.interp(nx, HF.MOUTH[:, 0], HF.MOUTH[:, 1]), .50, .06)*st(
-    nu - np.interp(nx, HF.MOUTH[:, 0], HF.MOUTH[:, 1]), -.02, .05)*st(q[:, 1], 6.0, 6.9)*up
+    nu - np.interp(nx, HF.MOUTH[:, 0], HF.MOUTH[:, 1]), -.02, .05)*st(qo[:, 1], 6.0, 6.9)*up
 L = L + .15*lipf  # the hair of the upper lip hangs over the ends of the mouth line
 L *= nl*(.22 + .78*st(o, .08, .44))*st(o, .004, .036)
 L = np.where(v[:, 2] < .18, 0, L)
@@ -617,11 +635,12 @@ for s in 'LR':
 # whiskers in four rows, thin brow hairs; each starts on the skin itself
 W = []
 WR = []
-fr = np.nonzero(up & (q[:, 1] > 6))[0]
+fr = np.nonzero(up & (q[:, 1] > 3.2))[0]
+nf = lambda f_: float(HF.short(A(0, f_, 0))[1])  # a length along the long head, on this one
 
-def onskin(x, u, f0=6.):
+def onskin(x, u, f0=4.7):
     c = fr[(np.abs(q[fr, 0] - x) < .06) & (np.abs(q[fr, 2] - u) < .06) & (q[fr, 1] > f0)]
-    return v[c[q[c, 1].argmax()]] if len(c) else head(x, 8.2, u)
+    return v[c[q[c, 1].argmax()]] if len(c) else head(x, 6.6, u)
 
 def onside(s, f_, u, x0=.5):
     c = fr[(q[fr, 0]*s > x0) & (np.abs(q[fr, 1] - f_) < .05) & (np.abs(q[fr, 2] - u) < .05)]
@@ -630,7 +649,7 @@ def onside(s, f_, u, x0=.5):
 for s in (1, -1):
     for r, cn in enumerate((3, 4, 4, 3)):
         for c in range(cn):
-            a = onside(s, 8.58 - .37*c - .07*(r%2) + rng.normal()*.025,
+            a = onside(s, nf(8.40 - .37*c - .07*(r%2)) + rng.normal()*.025,
                        -.30 - .185*r + .035*c + rng.normal()*.02)
             e = A(s*(1.0 + .12*rng.normal()), -.10 + .26*c + .10*rng.normal(),
                   .22 - .23*r + rng.normal()*.08)
@@ -640,7 +659,7 @@ for s in (1, -1):
             W.append(a + e*ln*t + A(0, 1.0, -1.0)*t**2*ln*rng.uniform(.18, .38))
             WR.append(rng.uniform(.62, 1.0))
     for c in range(2):
-        a = onskin(s*(1.18 + .20*c), 2.30 - .05*c, 4.5)
+        a = onskin(s*(1.28 + .22*c), 2.34 - .05*c, 3.4)
         e = A(s*(.42 + .10*c), -.30 + .2*rng.random(), .85)
         e /= np.linalg.norm(e)
         ln = rng.uniform(1.8, 3.0)

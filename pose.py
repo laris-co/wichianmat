@@ -702,7 +702,7 @@ def renew(x, g, hw, B0):
     for _ in range(4):
         wide = wide | (Am@wide.astype('f4') > 1e-6)
     # the clay goes on under head and paws as a lining, a little deeper, so no gap can open where new skin meets old; not behind the face
-    ph = tohead((mv_ - AF[1, :, 3])@AF[1, :, :3])
+    ph = HF.long(tohead((mv_ - AF[1, :, 3])@AF[1, :, :3]))  # places on the face are given on the long head of version one
     face = (hw[i1] > .5) & ((ph[:, 1] > 3.0) & (ph[:, 2] > -1.5) | (ph[:, 1] > 6.8))
     plant = wide & (bad[i1] | (d1 > .25) | hid)
     wide = wide & ~face

@@ -3,11 +3,11 @@ A place on the lids is given on the ball itself: U toward the outer corner, V up
 import numpy as np
 from layout import head
 
-EX, EF, EU, ER = 1.40, 5.95, 1.21, .88  # eyeball centre and radius
-AZ, SL = np.radians(27.1), np.radians(
-    9.4
+EX, EF, EU, ER = 1.54, 4.68, 1.30, .92  # eyeball centre and radius: 14 mm further back and 1.5 mm further out than in version one
+AZ, SL = np.radians(30.), np.radians(
+    10.
 )  # the lids face 27 degrees outward; with the nose 19 degrees down the opening then rises 18 degrees to the outer corner when seen from the front (Thai cats in photographs: 18.6 when calm, 25.6 wide awake)
-HALF, IN = 0.980, 1.024  # opening: how far the outer and the inner corner lie from the middle, along the ball. The blue ends before the inner corner, there one sees 2 mm of moist skin
+HALF, IN = .66, 1.15  # opening: how far the outer and the inner corner lie from the middle, along the ball. The blue ends before the inner corner, there one sees 2 mm of moist skin
 LID = .055  # thickness of the lid at its edge
 EYE = [head(s*EX, EF, EU) for s in (1, -1)]
 GAZE = (
@@ -77,22 +77,13 @@ def _smooth(x, y):
 
     return f
 
-_UP = _smooth([
-    -1.024, -0.906, -0.801, -0.706, -0.585, -0.397, -0.229, -0.074, 0.076, 0.232, 0.399,
-    0.543, 0.98
-], [
-    -0.289, -0.091, 0.082, 0.203, 0.327, 0.405, 0.429, 0.415, 0.376, 0.314, 0.212, 0.1,
-    -0.132
-])
-_DOWN = _smooth(
-    [
-        -1.024, -0.941, -0.841, -0.738, -0.578, -0.428, -0.275, -0.118, 0.05, 0.241, 0.384,
-        0.542, 0.98
-    ], [
-        -0.289, -0.316, -0.317, -0.329, -0.378, -0.437, -0.469, -0.472, -0.446, -0.382,
-        -0.298, -0.198, -0.132
-    ]
-)  # lid lines of a wide-awake Thai cat, measured from the front in mm from the middle of the pupil (SOURCES.md) and laid onto the ball: upper lid 1.4 3.0 4.0 4.5 4.7 4.5 3.9 at -6 -4 -2 0 2 4 6, lower lid -6.2 -6.7 -7.2 -7.2 -6.8 -5.9 -4.3; the inner corner lies low at -8.3 -5.7
+# lid lines: the edge of the blue marked in nine eyes on photographs from five directions, laid back on the ball through the camera of each picture, and one common curve through all of them.
+# The opening is a round shape with a point toward the ear, 18.5 mm wide along the ball and 14.9 high; version one ran 5 mm further toward the ear and looked stern
+_UP = _smooth([-1.15, -1.07, -1.0, -.93, -.86, -.75, -.6, -.42, -.23, -.05, .13, .28, .42, .54, .61, .66],
+              [-.46, -.20, -.02, .16, .31, .435, .53, .625, .685, .675, .615, .53, .415, .27, .15, .02])
+_DOWN = _smooth([-1.15, -1.02, -.88, -.74, -.55, -.35, -.15, .04, .22, .40, .55, .66],
+                [-.46, -.50, -.545, -.565, -.575, -.54, -.50, -.44, -.345, -.24, -.115, .02])
+BLUE = (-.17, .02, .755)  # the inner edge of the blue is a piece of this circle (U, V, radius): beyond it lies the moist third eyelid
 _tab = {}
 
 def edge(U, V, s=1):
@@ -120,8 +111,8 @@ def edge(U, V, s=1):
 
 def tear(U, V):
     """distance (head units) from the dark line that runs from the inner corner down toward the nose; below 0 = on it"""
-    a = np.array([-IN + .06, -.30])
-    b = np.array([-IN - .16, -.52])
+    a = np.array([-IN + .05, -.44])
+    b = np.array([-IN - .20, -.78])
     d = b - a
     t = np.clip(((U - a[0])*d[0] + (V - a[1])*d[1])/(d@d), 0, 1)
     return np.hypot(U - a[0] - t*d[0], V - a[1] - t*d[1]) - (.070 - .055*t)

@@ -7,6 +7,7 @@ import bpy, math, numpy as np
 from mathutils import Vector, Matrix
 from layout import NECKLINE, PIVOT, TAIL, spline, turnshare
 from palette import lin
+from eyeplace import GAZE
 
 R = os.path.dirname(os.path.abspath(__file__))
 a = sys.argv[sys.argv.index('--') + 1:]
@@ -159,9 +160,9 @@ d = 13.
 loc = Vector((mid.x + math.sin(az)*d, mid.y - math.cos(az)*d, mid.z + env('HIGH', .35)))
 for s, q, m in (
     (1, 'L', eyes[0]), (-1, 'R', eyes[1])
-):  # both eyes look into the lens; each pupil stands 15 degrees outward of that line, as in real cats
+):  # both eyes look into the lens; each pupil stands 22 degrees outward of that line, as measured on nine photographed eyes
     w = (m.to_3x3()@Vector((0, 0, 1))).normalized()
-    to = Matrix.Rotation(math.radians(s*15) + LOOK, 3,
+    to = Matrix.Rotation(math.radians(s*GAZE[0]) + LOOK, 3,
                          'Z')@(loc - m.translation).normalized()
     g = w.angle(to)
     r = Matrix.Rotation(min(g, math.radians(16)), 3,

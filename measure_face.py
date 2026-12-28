@@ -19,16 +19,21 @@ print('head width with fur', round(W*HS, 2), 'cm')
 a, up, ww = E.eyeframe(1)
 c = A(E.EX, E.EF, E.EU)
 P = lambda U, V: c + E.ray(np.array([U]), np.array([V]), 1)[0]*E.ER
-i, o = P(-E.HALF, 0), P(E.HALF, 0)
-hi, lo = E.rims(np.linspace(-E.HALF, E.HALF, 99), 1)
-t, b = P(0, hi.max()), P(0, lo.min())
-say('eye width', (o[0] - i[0])/W, .14, .19, .16)
+uu = np.linspace(-E.IN, E.HALF, 199)
+hi, lo = E.rims(uu, 1)
+rim = np.array([P(*x) for x in np.r_[np.c_[uu, hi], np.c_[uu, lo]] if np.hypot(x[0] - E.BLUE[0], x[1] - E.BLUE[1]) < E.BLUE[2] + .02])  # the edge of the blue
+tl = np.radians(18.)  # seen from the front, the nose 18 degrees down
+rim = np.c_[rim[:, 0], rim[:, 2]*np.cos(tl) - rim[:, 1]*np.sin(tl)]
+c_, o = P(-E.IN, float(hi[0])), P(E.HALF, float(hi[-1]))
+up_ = lambda p: p[2]*np.cos(tl) - p[1]*np.sin(tl)
+ew, eh = np.ptp(rim[:, 0]), np.ptp(rim[:, 1])
+say('blue of the eye, width', ew/W, .14, .19, .16)
 say('eye height / width',
-    np.linalg.norm((t - b)[[0, 2]])/np.hypot(o[0] - i[0], o[2] - i[2]), .55, .80)
+    eh/ew, .78, .92, .86)
 say('between the eye centres', 2*E.EX/W, .37, .43, .40)
 say('face outside the eye', .5 - o[0]/W, .18, .24, .21)
-say('slant, degrees', np.degrees(np.arctan2(o[2] - i[2], o[0] - i[0])), 19, 36, 28)
-say('between the inner corners / eye width', 2*i[0]/(o[0] - i[0]), 1.0, 1.6)
+say('slant, degrees', np.degrees(np.arctan2(up_(o) - up_(c_), o[0] - c_[0])), 19, 36, 28)
+say('between the blues / width of the blue', 2*rim[:, 0].min()/ew, 1.2, 1.7, 1.5)
 ev = tohead(Z['earLv'])
 n = len(ev) // 2
 G = ev[:n].reshape(HF.EARN, HF.EARM, 3)[9:]  # the foot below is hidden inside the head

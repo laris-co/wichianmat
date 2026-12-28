@@ -1,7 +1,29 @@
 # Where the numbers of the Siamese cat come from
 
-Collected on 27 December 2026. Papers and breed standards were read; pictures were only looked at and measured.
+Collected on 27 and 28 December 2026. Version two's numbers stand first, version one's below. Papers and breed standards were read; pictures were only looked at and measured.
 No picture is copied, traced or used as a texture in the model.
+
+## Version two: the Thai face
+
+- **The mistake of version one**: its head was 10.8 cm long after the male Siamese of the craniometry below. Those cats are of the long-headed kind. An old-style Thai cat has the skull of an ordinary shorthair or a rounder one: length against width about 1.35 to 1.45 in our reading of the pictures, 1.31 in the model.
+- **Mean face**: 21 places (corners of the eyes, feet and tips of the ears, nose, corners of the mouth, chin, widest cheek ...) marked on 13 pictures: nine Thai and traditional Siamese cats from the list at the end of this file, and four pictures by others that were only looked at. One face in three dimensions and one camera for each picture were solved together so that the marks fit best.
+- **Opening of the eye**: outline of nine eyes, turned to face the camera: 18.5 mm wide, 14.9 mm high, the inner corner low and pointed.
+- **Lightness of the muzzle** (0 to 100): roots of the whiskers and lower cheeks 44 to 46 in the pictures, 13 in version one.
+
+## Version two: how warm the skin is
+
+- **Why the points are dark**: one changed place in the enzyme tyrosinase (G302R in cats, G301R in some papers) makes it fail where the skin is warm. Lyons et al. 2005, Animal Genetics 36(2):119-126; Biocell 2025; the link between temperature and colour in Siamese cats: Iljin and Iljin 1930, Journal of Heredity 21(7).
+- **Real cats in thermal pictures**: Veterinary Sciences 2025, 12, 523, Fig. 3, read by us from the colour bars of its four pictures: tail 27 to 28 °C, paws 29 to 30, tip of the ear 29 to 33, tip of the nose 25 to 27 in three cats and 34 in one, forehead 31 to 34 on the fur, trunk 31 on the fur.
+- **What `heat.py` gives in a room of 25 °C** (skin under the fur): back 37.6, forehead 36.8, nose region 29.4, tip of the ear 26.5, forepaw 27.3, tip of the tail 26.6 °C. Its constants (blood flow, flesh, fur, air) are plausible values, set so that the wet nose comes out as measured; they are not measurements of this cat.
+
+## Version two: how kittens grow
+
+- **Hind leg**: thigh bone on X-ray pictures of 15 kittens: 20.6 mm at 6 days, 35.6 at 26, 53.6 at 61, 73.7 at 106, 105.4 at one year. F. Guimarães Miranda, doctoral thesis, UFMG, Belo Horizonte.
+- **Trunk and height**: females, two theses of the Universidad Nacional de La Plata (A. C. Carranza Martin 2015, M. E. Grisolía Romero 2022): trunk 8.9 cm at birth, 14.7 at 28 days, 19.9 at 56, 26.7 at 112; shoulders 11.7 cm high at 28 days, 16.6 at 56, 22.1 at 112.
+- **Weight**: growth chart for Siamese kittens by Royal Canin: 90 g at birth, 404 g at 28 days, 881 g at 56 days.
+- **Head and ears**: Tollin and Koka 2009, Journal of the Acoustical Society of America; the outer ear has nine tenths of its grown height at 16 weeks.
+- **Feet and gait**: Peters 1983. Kittens walk on the whole foot until about six weeks.
+- Where nobody measured a part at one of our ages, the value lies on a smooth curve through the ages that were measured.
 
 ## Skull and teeth
 
