@@ -15,6 +15,11 @@ The cat, its fur, its eyes, its movements, the viewer pages and all scripts are 
 | Where the coat is dark on the kittens | Worked out from the warmth of the skin (`heat.py`), not painted. |
 | Walk, run, jump | Own animation. Speed and timing of the walk after measured cats (PMC3701551); the jump's timing is our own choice. |
 
+## Names and logos
+
+The names and logos of AR-RA 01, Laris Labs, Cat Lab and Phone Booth on the web page and in its share picture (branch `gh-pages`) belong to their owners.
+The licences of this repository do not cover them.
+
 ## What was only looked at
 
 No photograph and no scan is copied, traced, or used as a texture. Photographs were looked at and measured.
