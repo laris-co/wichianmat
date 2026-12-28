@@ -1,4 +1,4 @@
-<!doctype html><html lang="th" data-wasm="stage.wasm?675d10cd"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>วิเชียรมาศ ปั้นโดย AI ตั้งแต่แรกเกิดจนโต</title>
+<!doctype html><html lang="th" data-wasm="stage.wasm?675d10cd" data-cat="turn/?f0384c92"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>วิเชียรมาศ ปั้นโดย AI ตั้งแต่แรกเกิดจนโต</title>
 <meta name="description" content="แมววิเชียรมาศที่ AI ปั้นใน Blender เทียบรุ่น 1 กับรุ่น 2 ในสี่ท่า พร้อมหนังเดิน วิ่ง กระโดด และลูกแมวตั้งแต่แรกเกิดจนโต">
 <link rel="canonical" href="https://laris-co.github.io/wichianmat/"><meta property="og:type" content="website"><meta property="og:title" content="วิเชียรมาศ ปั้นด้วยโค้ด ตั้งแต่แรกเกิดจนโต"><meta property="og:description" content="แมวไทยหนึ่งตัวที่ AI ปั้นใน Blender โค้ดและโมเดลเปิดให้ทุกคน"><meta property="og:url" content="https://laris-co.github.io/wichianmat/">
 <meta property="og:image" content="https://laris-co.github.io/wichianmat/og.jpg?2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="วิเชียรมาศ แมวไทยที่ AI ปั้น ร่วมทำกับ AR-RA 01, Laris Labs, Cat Lab และ Phone Booth"><meta name="twitter:card" content="summary_large_image">
@@ -6,9 +6,11 @@
 :root{--night:#1c2a2d;--pale:#efe7da;--paper:#ece7df;--ink:#33251f;--soft:#66524a;--line:#cfc5b7;--blue:#1b5c9e;--rail:252px;--rest:max(10%,62px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* a hand holds a line or the cat, and a wheel was running already */
+html.shut{overflow:hidden;scrollbar-gutter:stable;overscroll-behavior:none}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Sukhumvit Set",Sarabun,system-ui,sans-serif}
 a{color:inherit;text-underline-offset:4px}
-a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}.acts button:focus-visible{outline-color:var(--pale);border-radius:14px}.fps:focus-visible{outline-offset:-6px;border-radius:99px}.wake:focus-visible{border-radius:99px}
 .night{background:var(--night);color:var(--pale)}
 img,video{max-width:100%;height:auto;display:block}
 section{padding:72px 0}
@@ -34,7 +36,8 @@ p{margin:0 0 20px;max-width:60ch}
 .cmp::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--pale);box-shadow:0 0 0 1px rgba(16,26,29,.32)}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .cmp:has(input:focus-visible){outline:3px solid var(--pale);outline-offset:3px}
-.cmp i{position:absolute;left:clamp(26px,var(--p),calc(100% - 26px));bottom:62px;width:44px;height:44px;margin-left:-22px}
+.cmp i{position:absolute;left:clamp(26px,var(--p),calc(100% - 26px));bottom:62px;width:44px;height:44px;margin-left:-22px;touch-action:none}
+.cmp i::before{content:"";position:absolute;inset:-8px}
 .cmp i svg{display:block;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--pale);stroke:var(--night);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cmp.on::after,.cmp.on i svg{visibility:hidden}
 .cmp b,.cmp strong,.cmp u{position:absolute;z-index:2;white-space:nowrap}
@@ -44,7 +47,7 @@ p{margin:0 0 20px;max-width:60ch}
 .cmp u{left:calc(var(--rest) + 32px);bottom:69px;padding:0 14px;border-radius:99px;background:var(--pale);color:var(--night);font-weight:500;font-size:15px;line-height:30px;text-decoration:none;opacity:0;transition:opacity .4s;pointer-events:none}
 .cmp.tip u{opacity:1}
 /* the faces, with the numbers below them */
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;width:min(100%,calc((100svh - 360px)*3 + 28px))}
+.three{--rest:10%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;width:min(100%,calc((100svh - 360px)*3 + 28px))}
 .num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px;margin:30px 0 0}
 .num dd{margin:0;font-size:clamp(25px,2.3vw,35px);line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .num dd s{text-decoration:none;font-weight:400;opacity:.74}
@@ -105,6 +108,7 @@ figcaption{margin-top:6px;color:var(--soft)}
 .live{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#dcd5ca;cursor:pointer;font:inherit;color:inherit;aspect-ratio:var(--a,1)}
 .live img,.live iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
 .live span{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 22px;border-radius:99px;background:var(--night);color:var(--pale);white-space:nowrap}
+#inside .live span{bottom:8px}
 .live:hover span{background:#31464b}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
 /* the live cat: her room takes the whole height, what she can do stands beside it */
@@ -116,9 +120,9 @@ figcaption{margin-top:6px;color:var(--soft)}
 .acts button:hover{background:rgba(239,231,218,.12)}.acts [aria-pressed=true]{background:var(--pale)!important;border-color:var(--pale);color:var(--night);font-weight:600}
 .acts button i{flex:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(105deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px rgba(128,128,128,.6)}
 .acts .busy{animation:busy .9s ease-in-out infinite alternate}@keyframes busy{to{opacity:.45}}
-.wake{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:8px 34px;border:0;border-radius:99px;background:var(--pale);color:var(--night);font:inherit;font-size:22px;font-weight:600;box-shadow:0 6px 30px rgba(8,14,16,.45);cursor:pointer}.wake[disabled]{opacity:.9;cursor:default}
-.alive .wake{display:none}.alive .turn{cursor:grab}.alive .turn.line{cursor:ew-resize}.alive .turning{cursor:grabbing!important}
-@media(max-width:1099px),(max-aspect-ratio:1/1){#turn .in{display:flex;flex-direction:column;align-items:stretch;padding:0 var(--rail) 0 24px}#turn .t{display:contents}#turn .cmp{order:1;height:min(calc(100svh - 250px),66vw);min-height:min(100vw,300px);margin:0 0 20px}.acts{order:2}
+.wake{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:8px 34px;border:0;border-radius:99px;background:var(--pale);color:var(--night);font:inherit;font-size:22px;font-weight:600;box-shadow:0 6px 30px rgba(8,14,16,.45);cursor:pointer}.wake[aria-disabled]{opacity:.9;cursor:default}
+.alive .wake,#turn:not(.alive) .round{display:none}.alive .turn{cursor:grab}.alive .turn.line{cursor:ew-resize}.alive .turning{cursor:grabbing!important}
+@media(max-width:1099px),(max-aspect-ratio:1/1){#turn .in{display:flex;flex-direction:column;align-items:stretch;padding:0 var(--rail) 0 24px}#turn .t{display:contents}.four{width:min(100%,calc((100svh - 200px)*1.4545 + 14px))}#turn .cmp{order:1;height:min(calc(100svh - 320px),66vw);min-height:min(100vw,300px);margin:0 0 20px}.acts{order:2}
 .acts>div{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the end of the page */
 .go-out{display:flex;flex-wrap:wrap;gap:12px;max-width:none;margin:26px 0 0}
@@ -151,7 +155,7 @@ figcaption{margin-top:6px;color:var(--soft)}
 .each li{min-width:72px}.each i{display:block;margin:0 auto 6px;width:calc((var(--x1) - var(--x0))*var(--u));height:calc((var(--y1) - var(--y0))*var(--u));background:url(fam.jpg) calc(var(--x0)*-1*var(--u)) calc(var(--y0)*-1*var(--u))/calc(3531*var(--u)) auto no-repeat}
 .six{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;width:100%}figcaption{margin-top:3px}
 #cool .pair,.g2{grid-template-columns:1fr;gap:18px}#cool .two{margin:0}
-#turn .in{padding:0 16px}#turn .cmp{height:min(calc(100vw - 32px),calc(100svh - 230px));min-height:0}.acts{gap:14px}.acts button{padding:4px 2px;font-size:16px}[data-g=coat] button{flex-direction:column;gap:3px;padding:8px 2px 5px}
+#turn .in{padding:0 16px}#turn .cmp{height:min(72vw,calc(100svh - 230px));min-height:0}.acts{gap:14px}.acts button{padding:4px 2px;font-size:16px}[data-g=coat] button{flex-direction:column;gap:3px;padding:8px 2px 5px}
 .num{gap:26px 16px}.num dd{font-size:clamp(19px,6vw,24px)}
 .step{padding:16px 0 18px}.step li,.step p{font-size:16px;line-height:1.55}.books a{grid-template-columns:104px minmax(0,1fr)}.with img{width:min(100%,132px);border-radius:20px}#with{padding-bottom:60px}}
 @media(max-width:380px){.each{gap:18px 0;font-size:15px}.each small{font-size:14px}.each li{min-width:64px}.rail .go{font-size:17px;padding:4px 10px}}
@@ -185,17 +189,17 @@ figcaption{margin-top:6px;color:var(--soft)}
 <div class="fam"><img src="fam.jpg" width="3531" height="930" loading="lazy" alt="วิเชียรมาศหกวัยยืนเรียงกัน ตัวขาวตอนแรกเกิด แล้วหู จมูก เท้า และหางเข้มขึ้นทีละน้อย"><ol><li style="left:5.30%">แรกเกิด<small>3.8 ซม.</small></li><li style="left:14.74%">2 สัปดาห์<small>4.8 ซม.</small></li><li style="left:25.09%">4 สัปดาห์<small>5.9 ซม.</small></li><li style="left:39.31%">8 สัปดาห์<small>7.4 ซม.</small></li><li style="left:59.78%">4 เดือน<small>8.7 ซม.</small></li><li style="left:85.08%">โตเต็มวัย<small>9.7 ซม.</small></li></ol></div>
 <ol class="each"><li><i role="img" aria-label="วิเชียรมาศ แรกเกิด ทั้งตัว" style="--x0:80;--y0:754;--x1:304;--y1:930"></i>แรกเกิด<small>3.8 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 2 สัปดาห์ ทั้งตัว" style="--x0:378;--y0:718;--x1:670;--y1:930"></i>2 สัปดาห์<small>4.8 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 4 สัปดาห์ ทั้งตัว" style="--x0:745;--y0:503;--x1:1032;--y1:930"></i>4 สัปดาห์<small>5.9 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 8 สัปดาห์ ทั้งตัว" style="--x0:1109;--y0:370;--x1:1667;--y1:930"></i>8 สัปดาห์<small>7.4 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ 4 เดือน ทั้งตัว" style="--x0:1749;--y0:194;--x1:2473;--y1:930"></i>4 เดือน<small>8.7 ซม.</small></li><li><i role="img" aria-label="วิเชียรมาศ โตเต็มวัย ทั้งตัว" style="--x0:2555;--y0:16;--x1:3453;--y1:930"></i>โตเต็มวัย<small>9.7 ซม.</small></li></ol></div></section>
 <section id="faces" data-n="หน้าหกวัย"><div class="in"><h2>หน้าเดียวกัน หกวัย</h2><div class="six"><figure><img src="age/n0.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ แรกเกิด"><figcaption>แรกเกิด</figcaption></figure><figure><img src="age/w2.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 2 สัปดาห์"><figcaption>2 สัปดาห์</figcaption></figure><figure><img src="age/w4.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 4 สัปดาห์"><figcaption>4 สัปดาห์</figcaption></figure><figure><img src="age/w8.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 8 สัปดาห์"><figcaption>8 สัปดาห์</figcaption></figure><figure><img src="age/m4.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ 4 เดือน"><figcaption>4 เดือน</figcaption></figure><figure><img src="age/adult.jpg" width="700" height="700" loading="lazy" alt="หน้าวิเชียรมาศ โตเต็มวัย"><figcaption>โตเต็มวัย</figcaption></figure></div></div></section>
-<section id="small" data-n="ลูกแมวกับแมวย่อ"><div class="in"><div class="why"><div class="pair" style="--a:1"><figure><img src="age/shrunk.jpg" loading="lazy" alt="แมวโตที่ย่อทั้งตัวจนสูงเท่าลูกแมว หัวเล็ก ปากยาว"><figcaption>ย่อแมวโต</figcaption></figure><figure><img src="age/grown.jpg" loading="lazy" alt="ลูกแมวแปดสัปดาห์ หัวโต ตาโต ปากสั้น ขาป้อม"><figcaption>ลูกแมว 8 สัปดาห์</figcaption></figure></div><div><h2>ลูกแมวไม่ใช่แมวตัวเล็ก</h2><p>ซ้ายคือแมวโตที่ย่อลงทั้งตัว ขวาคือแปดสัปดาห์ที่แต่ละส่วนย่อตามขนาดที่มีคนวัดจากลูกแมวจริง</p><p>แต่ละส่วนโตไม่พร้อมกัน แรกเกิดหัวใหญ่ราวสี่ในสิบของตอนโต แต่ขายาวแค่สองในสิบ</p></div></div></div></section>
+<section id="small" data-n="ลูกแมวกับแมวย่อ"><div class="in"><div class="why"><div class="pair" style="--a:1"><figure><img src="age/shrunk.jpg" loading="lazy" alt="แมวโตที่ย่อทั้งตัวจนสูงเท่าลูกแมว หัวเล็ก ปากยาว"><figcaption>ย่อแมวโต</figcaption></figure><figure><img src="age/grown.jpg" loading="lazy" alt="ลูกแมวแปดสัปดาห์ หัวโต ตาโต ปากสั้น ขาป้อม"><figcaption>ลูกแมว 8 สัปดาห์</figcaption></figure></div><div><h2>ลูกแมวไม่ใช่แมวตัวเล็ก</h2><p>ซ้ายคือแมวโตที่ย่อลงทั้งตัว ขวาคือลูกแมวแปดสัปดาห์ที่แต่ละส่วนย่อตามขนาดที่มีคนวัดจากลูกแมวจริง</p><p>แต่ละส่วนโตไม่พร้อมกัน แรกเกิดหัวใหญ่ราวสี่ในสิบของตอนโต แต่ขายาวแค่สองในสิบ</p></div></div></div></section>
 <section id="cool" data-n="สีขน"><div class="in"><h2>ผิวเย็นตรงไหน ขนเข้มตรงนั้น</h2>
 <div class="two"><p>วิเชียรมาศมียีนแบบเดียวกับกระต่าย Himalayan เม็ดสีทำงานเฉพาะตรงที่ผิวเย็น ในท้องแม่อุ่นทั่วตัว ลูกจึงเกิดมาขาว ออกมาแล้วหู จมูก เท้า และหางเย็นก่อน จึงเข้มก่อน</p>
 <div><div class="key" role="img" aria-label="แถบสี น้ำเงินคือเย็น ส้มคืออุ่น"></div><div><span>26 °C</span><span>38 °C</span></div><p>ในห้อง 25 °C คำนวณได้ลำตัว 37.6 ปลายหู 26.5 อุ้งเท้าหน้า 27.3 ปลายหาง 26.6 °C</p></div></div>
 <div class="pair" style="--a:1.4545"><figure><img src="two/heat.jpg" loading="lazy" alt="ผิวแมวเป็นสีตามความอุ่น ลำตัวส้ม หู เท้า และหางน้ำเงิน"><figcaption>ผิว</figcaption></figure><figure><img src="two/side-2.jpg" loading="lazy" alt="แมวตัวเดียวกันมีขน หู เท้า และหางเข้ม"><figcaption>ขน</figcaption></figure></div></div></section>
 <section class="night" id="turn" data-n="หมุนดู"><div class="in"><div class="t"><h2><span class="spin">หมุนดูได้</span><span class="no-spin">ทั้งตัว</span></h2><p><span class="spin">ลากที่แมวเพื่อหมุน </span><span class="w">ลากเส้นเพื่อดูรุ่น 1</span><span class="no-spin"> เบราว์เซอร์นี้เปิดได้เฉพาะภาพนิ่ง</span></p><div class="acts"><div role="group" aria-label="ท่า" data-g="act"><h3 aria-hidden="true">ท่า</h3><button type="button" value="0" aria-pressed=true>ยืน</button><button type="button" value="1" aria-pressed=false>เดิน</button><button type="button" value="2" aria-pressed=false>วิ่ง</button><button type="button" value="3" aria-pressed=false>กระโดด</button><button type="button" value="4" aria-pressed=false>นั่ง</button><button type="button" value="5" aria-pressed=false>หมอบ</button><button type="button" value="6" aria-pressed=false>ขดตัว</button></div><div role="group" aria-label="สีขน" data-g="coat"><h3 aria-hidden="true">สีขน</h3><button type="button" value="0" aria-pressed=true><i style="--a:#ecd7c2;--b:#2d2119"></i>ซีล</button><button type="button" value="1" aria-pressed=false><i style="--a:#f6ecdc;--b:#6e5446"></i>ช็อกโกแลต</button><button type="button" value="2" aria-pressed=false><i style="--a:#eeeff0;--b:#5d6874"></i>บลู</button><button type="button" value="3" aria-pressed=false><i style="--a:#f8f2ed;--b:#b39d9a"></i>ไลแลค</button></div><div role="group" aria-label="มุมมอง" data-g="view"><h3 aria-hidden="true">มุมมอง</h3><button type="button" value="0">ทั้งตัว</button><button type="button" value="1">ใบหน้า</button><button type="button" value="2">จากข้างบน</button></div></div></div><figure class="cmp turn" style="--a:1.7778"><img src="turn/start-2-s.jpg" srcset="turn/start-2-s.jpg 1067w, turn/start-2.jpg 1920w" sizes="(max-width:1099px) 100vw, 75vw" width="1920" height="1080" decoding="async" loading=lazy alt="วิเชียรมาศรุ่น 2 ยืนในห้องมืด หน้าสั้น"><img class=was src="turn/start-1-s.jpg" srcset="turn/start-1-s.jpg 1067w, turn/start-1.jpg 1920w" sizes="(max-width:1099px) 100vw, 75vw" width="1920" height="1080" decoding="async" loading=lazy alt="วิเชียรมาศรุ่น 1 ยืนในห้องมืด หน้ายาว"><input type="range" min="0" max="100" step="2" value="10" aria-label="แมวสามมิติ: เลื่อนเส้นแบ่งรุ่น 1 กับรุ่น 2"><b class="l">รุ่น 1</b><b class="r">รุ่น 2</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i><u>ลากได้</u><input class="round" type="range" min="-180" max="180" step="15" value="54" aria-label="หมุนแมว เป็นองศา"><button class="wake" type="button">หมุนดู</button></figure></div></section>
 <section id="inside" data-n="กระดูก ตัวเบา"><div class="in"><h2>กระดูก และตัวเบาสำหรับเกม</h2>
-<div class="g2"><div><button class="live" style="--a:1.4545" data-src="skeleton.html" data-t="โครงกระดูกแมวสามมิติ"><img src="plate-bones.jpg" loading="lazy" alt="โครงกระดูกแมวสามมิติ"><span>หมุนดูกระดูก</span></button><p>แตะชิ้นไหนก็ได้เพื่ออ่านชื่อ</p></div><div id="game"><button class="live" style="--a:1.4545" data-src="game/index.html" data-t="แมวตัวเบาสำหรับเกม"><img src="game-cat.jpg" loading="lazy" alt="แมวตัวเบาสำหรับเกม"><span>หมุนดูตัวเบา</span></button><p>เจ็ดท่า <a href="game/siamese.glb" download>เอาไฟล์ .glb 2.8 MB</a></p></div></div></div></section>
+<div class="g2"><div><button class="live" style="--a:1.4545" data-src="skeleton.html" data-t="โครงกระดูกแมวสามมิติ"><img src="plate-bones.jpg" loading="lazy" alt="โครงกระดูกแมวสามมิติ"><span>หมุนดูกระดูก</span></button><p>แตะชิ้นไหนก็ได้เพื่ออ่านชื่อ</p></div><div id="game"><button class="live" style="--a:1.4545" data-src="game/index.html" data-t="แมวตัวเบาสำหรับเกม"><img src="game-six.jpg" loading="lazy" alt="แมวตัวเบาสำหรับเกม"><span>หมุนดูตัวเบา</span></button><p>เจ็ดท่า <a href="game/siamese.glb" download>ดาวน์โหลดไฟล์ .glb 2.8 MB</a></p></div></div></div></section>
 <section id="free" data-n="เอาไปใช้"><div class="in"><div class="take"><div><h2>เอาไปใช้ได้</h2><p>โค้ดทั้งหมด โมเดล และภาพ เปิดให้ทุกคน</p><p>โค้ดเป็น MIT ตัวแมวเป็น CC BY 4.0 เอาไปใช้ แก้ หรือขายงานที่ทำจากแมวตัวนี้ได้ ขอแค่บอกที่มา</p>
 <p class="go-out"><a href="https://github.com/laris-co/wichianmat">โค้ดบน GitHub</a><a href="https://github.com/laris-co/wichianmat/wiki">Wiki: สร้างเอง และสิ่งที่เรียนรู้</a><a href="game/siamese.glb" download>ตัวเบาสำหรับเกม .glb</a></p></div>
-<div id="not-yet"><h2>ที่ยังไม่ตรงของจริง</h2><ul class="plain"><li>รุ่น 2 ยังไม่มีวิดีโอวิ่งและกระโดด ตอนนี้ดูได้ในช่องหมุนดู</li><li>ตายังชิดกันกว่าแมวไทยจริงนิดหนึ่ง และปลายหูมีปุ่มเล็ก ๆ</li><li>ลูกแมวใช้ท่าของแมวโต แรกเกิดจริงยังยกหัวแบบนี้ไม่ไหว</li><li>ความเย็นของผิวมาจากการคำนวณ เทียบกับภาพถ่ายความร้อนของแมวจริงแล้วลำดับตรงกัน แต่ปลายหูเย็นกว่าจริง 3 ถึง 6 °C</li></ul><p class="fine">แมวทุกตัวในหน้านี้เป็นโมเดลสามมิติที่ AI ปั้น</p></div></div></div></section>
+<div id="not-yet"><h2>ที่ยังไม่ตรงกับของจริง</h2><ul class="plain"><li>รุ่น 2 ยังไม่มีวิดีโอวิ่งและกระโดด ตอนนี้ดูได้ในช่องหมุนดู</li><li>ตายังชิดกันกว่าแมวไทยจริงนิดหนึ่ง และปลายหูมีปุ่มเล็ก ๆ</li><li>ลูกแมวใช้ท่าของแมวโต แรกเกิดจริงยังยกหัวแบบนี้ไม่ไหว</li><li>ความเย็นของผิวมาจากการคำนวณ เทียบกับภาพถ่ายความร้อนของแมวจริงแล้วลำดับตรงกัน แต่ปลายหูเย็นกว่าจริง 3 ถึง 6 °C</li></ul><p class="fine">แมวทุกตัวในหน้านี้เป็นโมเดลสามมิติที่ AI ปั้น</p></div></div></div></section>
 <section id="history" data-n="History"><div class="in"><h2>History</h2>
 <article class="step"><div><time datetime="2026-12-28">28 ธันวาคม 2026</time><h3>รุ่น 2: หน้าไทย และลูกแมว</h3></div><ul><li>รุ่น 1 ใช้กะโหลกยาวของแมวสยามสายประกวด คนละแบบกับวิเชียรมาศไทย</li><li>วัดหน้าใหม่จากรูปแมวไทย 13 รูป และขอบตาแมวจริงเก้าดวง ปากไม่เป็นก้อนนูนแล้ว</li><li>ลูกแมวย่อตามขนาดที่วัดจากลูกแมวจริง และเข้มตรงที่ผิวเย็นก่อน</li></ul></article>
 <article class="step" id="v1"><div><time datetime="2026-12-27">27 ธันวาคม 2026</time><h3>รุ่น 1: แมวทั้งตัว</h3></div><div><p>กระดูก กล้ามเนื้อ ขน และการเดิน แต้มสีสี่แบบ <a href="cat.html">ตัวหมุนดูของรุ่น 1</a> เลื่อนแถบสแกนจากขนลงไปถึงกระดูกได้</p><img src="four-colours.jpg" width="2000" height="640" loading="lazy" alt="แต้มสีซีล ช็อกโกแลต บลู และไลแลค"></div></article></div></section>
@@ -250,10 +254,10 @@ async function stage({ canvas: cv, wasm, cells, place, moved, ready: full, gone 
     const id = put(t); if (E.picture(i, k, id, b.width, b.height)) full(i); b.close(); if (had.has(key)) { g.deleteTexture(O[had.get(key)]); O[had.get(key)] = null } had.set(key, id)
   };
   /* the live cat: a worker fetches her folded files and unfolds them (pack_live.py), here they go to the graphics card, one buffer a frame */
-  let hand, nr = 0, base = ''; const jobs = new Map(), bodies = [], poses = new Map(), next = () => new Promise(requestAnimationFrame), POSES = ['sit', 'lie', 'sleep'];
+  let hand, nr = 0, base = '', version = ''; const jobs = new Map(), bodies = [], poses = new Map(), next = () => new Promise(requestAnimationFrame), POSES = ['sit', 'lie', 'sleep'];
   const files = name => new Promise((ok, no) => {
     hand ||= Object.assign(new Worker(URL.createObjectURL(new Blob(['onmessage=' + unfold]))), { onmessage({ data: [n, parts] }) { const [ok, no] = jobs.get(n); jobs.delete(n); parts ? ok(parts) : no(Error('not loaded')) } });
-    jobs.set(++nr, [ok, no]); hand.postMessage([nr, new URL(base + name + '.pack', document.baseURI).href])
+    jobs.set(++nr, [ok, no]); hand.postMessage([nr, new URL(base + name + '.pack' + version, document.baseURI).href])
   });
   const A = g.ARRAY_BUFFER, I = g.ELEMENT_ARRAY_BUFFER, card = async (kind, ...parts) => {
     await next(); if (dead) throw Error('gone'); const b = g.createBuffer(); g.bindVertexArray(null); g.bindBuffer(kind, b); g.bufferData(kind, parts.reduce((n, p) => n + p.byteLength, 0), g.STATIC_DRAW); let at = 0; for (const p of parts) { g.bufferSubData(kind, at, p); at += p.byteLength } return b
@@ -274,7 +278,7 @@ async function stage({ canvas: cv, wasm, cells, place, moved, ready: full, gone 
   };
   const cat = {
     /* she comes to live in this cell: version two first, her older self when somebody asks for it */
-    async wake(cell, folder, still) { base = folder; g.vertexAttribI4ui(5, 0, 0, 0, 0); const at = E.cat_wake(cell, still ? 1 : 0), [m] = await files('moves'); new Uint8Array(E.memory.buffer, at, m.byteLength).set(new Uint8Array(m)); await body(1); cat.awake = true },
+    async wake(cell, folder, still) { [base, version = ''] = folder.split(/(?=\?)/); g.vertexAttribI4ui(5, 0, 0, 0, 0); const at = E.cat_wake(cell, still ? 1 : 0), [m] = await files('moves'); new Uint8Array(E.memory.buffer, at, m.byteLength).set(new Uint8Array(m)); await body(1); cat.awake = true },
     async old() { const k = E.cat_does() - 4; await body(0); if (k >= 0) await pose(0, k) },
     /* the pose is fetched when it is wanted; until then she stands up and waits */
     async act(what) { E.cat_act(what); if (what > 3) { await pose(1, what - 4); if (bodies[0]) pose(0, what - 4).catch(() => {}) } }, awake: false
@@ -314,51 +318,73 @@ async function unfold({ data: [n, url] }) {
   } catch (e) { postMessage([n, null]) }
 }
 
-const $=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement,ms=()=>performance.now();
 /* the lines. P = where each one is (0..1), W = how wide its cell is. The engine moves and draws them; until it stands, or without it, the line of CSS does */
-const cells=all('.cmp'),P=cells.map(()=>-1),W=cells.map(()=>1),used=cells.map(()=>false),on=cells.map(()=>[true,true]);let S=null,tip=-1,timer=0,touched=false,live=()=>{};const root=document.documentElement;
-const narrow=matchMedia('(max-width:640px)'),rest=i=>Math.max(.1,narrow.matches?0:62/W[i]),engine=()=>S&&!S.dead;
+const cells=all('.cmp'),grips=cells.map(c=>$('i',c)),three=cells.map(c=>!!c.closest('.three')),P=cells.map(()=>-1),W=cells.map(()=>1),used=cells.map(()=>false),on=cells.map(()=>[true,true]);let S=null,tip=-1,timer=0,late=0,touched=false,live=()=>{};
+const narrow=matchMedia('(max-width:640px)'),rest=i=>Math.max(.1,narrow.matches||three[i]?0:62/W[i]),engine=()=>S&&!S.dead;
 const signs=i=>{const l=P[i]*W[i]>57,r=(1-P[i])*W[i]>62,o=on[i];if(l!==o[0]){o[0]=l;cells[i].classList.toggle('no-l',!l)}if(r!==o[1]){o[1]=r;cells[i].classList.toggle('no-r',!r)}};
 const put=(i,v,glide)=>{v=Math.max(0,Math.min(1,v));if(engine())S.E.mark(i,v,glide?1:0);else{P[i]=v;cells[i].style.setProperty('--p',v*100+'%');signs(i)}};
-const moved=M=>{for(let i=0;i<P.length;i++)if(P[i]!==M[i]){P[i]=M[i];signs(i);if(i===tip)$('u',cells[i]).style.transform=`translateX(${(P[i]-rest(i))*W[i]}px)`}};
-cells.forEach((c,i)=>{const key=$('input',c);let id=null,off=0,x0=0,box=null,go=false;
-/* a mouse takes the line at once. A finger may want to scroll: it takes the line when it goes sideways, or when it only taps */
-const at=e=>(e.clientX-box.left-off)/box.width,take=()=>{go=true;used[i]=true;if(!touched){touched=true;clearTimeout(timer);untip();if(engine())S.E.calm()}if(engine())S.E.hold(i,1)};
-c.addEventListener('pointerdown',e=>{if(e.button||id!==null||e.target.closest('button'))return;id=e.pointerId;box=c.getBoundingClientRect();x0=e.clientX;const m=box.left+P[i]*box.width;off=Math.abs(x0-m)<30?x0-m:0;go=false;if(e.pointerType!=='touch'){c.setPointerCapture(id);take();if(!off)put(i,at(e),true)}});
-c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!go){if(Math.abs(e.clientX-x0)<6)return;take()}put(i,at(e))});
-const end=e=>{if(e.pointerId!==id)return;id=null;if(!go&&e.type==='pointerup'){take();put(i,at(e),true)}if(engine())S.E.hold(i,0);key.value=P[i]*100};
-c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);key.addEventListener('input',()=>{if(!go)take();if(engine())S.E.hold(i,0);go=false;put(i,key.value/100,true)})});
+/* the round handle is a picture of the engine; the place where a finger finds it follows as soon as the line rests */
+const grasp=()=>grips.forEach((g,i)=>{g.style.left=engine()?`clamp(26px,${P[i]*100}%,calc(100% - 26px))`:''});
+const moved=M=>{for(let i=0;i<P.length;i++)if(P[i]!==M[i]){P[i]=M[i];signs(i);if(i===tip)$('u',cells[i]).style.transform=`translateX(${(P[i]-rest(i))*W[i]}px)`}clearTimeout(late);late=setTimeout(grasp,100)};
+/* a hand on a line or on the cat. As long as it holds, the page stands still: the wheel is taken away from the browser. A wheel (or a finger on the back of a mouse) that was scrolling already cannot be taken away any more: then the page itself is shut until that has run out. A page that glides stops: the browser skips an order to go where it stands, so it is sent one point off and back. While nobody holds, nothing here stands in the way of scrolling */
+let ran=-1e9;addEventListener('scroll',()=>{ran=ms()},{passive:true});
+const hand=(()=>{const who=new Map();let x=0,y=0,last=-1e9,freed=0,wait=0;
+const shut=()=>{if(root.classList.contains('shut'))return;root.classList.add('shut');scrollTo({left:x,top:y,behavior:'instant'})},
+wheel=e=>{last=ms();if(e.cancelable)e.preventDefault();else shut()},
+open=()=>{const w=Math.min(last+150,freed+800)-ms();if(w>0)wait=setTimeout(open,w);else{root.classList.remove('shut');removeEventListener('wheel',wheel,{capture:true})}},
+drop=()=>{for(const f of[...who.values()])f()};
+addEventListener('wheel',()=>{last=ms()},{passive:true,capture:true});addEventListener('blur',drop);document.addEventListener('visibilitychange',()=>{if(document.hidden)drop()});
+return{take(k,f){if(!who.size){clearTimeout(wait);x=scrollX;y=scrollY;if(ms()-ran<100)for(const t of[y?y-1:1,y])scrollTo({left:x,top:t,behavior:'instant'});addEventListener('wheel',wheel,{passive:false,capture:true});if(ms()-last<100)shut()}who.set(k,f)},
+leave(k){if(who.delete(k)&&!who.size){freed=ms();open()}}}})();
+cells.forEach((c,i)=>{const key=$('input',c);let id=null,off=0,x0=0,y0=0,box=null,go=false,tap=true;
+/* a mouse takes the line at once, and so does a finger on the round handle. Anywhere else a finger may want to scroll: it takes the line when it goes more sideways than up or down, or when it only taps. A touch that stops the running page is no tap, and two fingers are for the page */
+const at=e=>(e.clientX-box.left-off)/box.width,says=()=>{key.value=P[i]*100;key.setAttribute('aria-valuetext',`รุ่น 2 ${Math.round(100-P[i]*100)}%`)},
+begin=()=>{used[i]=true;if(!touched){touched=true;clearTimeout(timer);untip();if(engine())S.E.calm()}},
+take=()=>{go=true;begin();hand.take(c,()=>end({pointerId:id}));if(engine())S.E.hold(i,1)},
+end=e=>{if(e.pointerId!==id)return;id=null;if(go){go=false;hand.leave(c);if(engine())S.E.hold(i,0)}else if(tap&&e.type==='pointerup'){begin();put(i,at(e),true)}says()};
+c.addEventListener('pointerdown',e=>{if(id!==null&&!go){id=null;return}if(id!==null||e.button||e.ctrlKey||e.target.closest('button'))return;const grip=e.target.closest('i');id=e.pointerId;tap=ms()-ran>150;box=c.getBoundingClientRect();x0=e.clientX;y0=e.clientY;go=false;
+const d=x0-box.left-P[i]*box.width;off=grip||Math.abs(d)<30?d:0;if(grip||e.pointerType!=='touch'){c.setPointerCapture(id);take();put(i,at(e),!off)}});
+c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(e.pointerType!=='touch'&&!e.buttons)return end(e);if(!go){const x=Math.abs(e.clientX-x0);if(x<6||x<Math.abs(e.clientY-y0))return;take()}put(i,at(e))});
+c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('lostpointercapture',e=>{if(e.target===c)end(e)});
+/* Safari on a phone would still scroll in the middle of a sideways drag; and a mouse must not pull at text that is marked */
+c.addEventListener('touchmove',e=>{if(go&&e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('mousedown',e=>{if(!e.target.closest('button'))e.preventDefault()});
+key.addEventListener('focus',says);key.addEventListener('input',()=>{const v=key.value/100;begin();put(i,v,true);key.setAttribute('aria-valuetext',`รุ่น 2 ${Math.round(100-v*100)}%`)})});
 /* nobody has dragged for a while? The lines in sight come out a little, one after the other, and say so */
-const untip=()=>{if(tip>=0){cells[tip].classList.remove('tip');tip=-1}},hint=()=>{clearTimeout(timer);if(touched)return;const n=engine()&&!document.hidden?S.E.hint(scrollY,calm?1e6:.17):0;if(n&&calm)S.E.calm();
+const untip=()=>{if(tip>=0){cells[tip].classList.remove('tip');tip=-1}},hint=()=>{clearTimeout(timer);if(touched)return;const n=engine()&&!document.hidden&&!$('.turning')?S.E.hint(scrollY,calm?1e6:.17):0;if(n&&calm)S.E.calm();
 if(n){tip=n-1;cells[tip].classList.add('tip');setTimeout(untip,4200)}timer=setTimeout(hint,n?10000:1500)},wait=()=>{clearTimeout(timer);if(!touched)timer=setTimeout(hint,3000)};
 addEventListener('scroll',wait,{passive:true});wait();
-/* the engine, its pictures (each when its cell comes near), and its place when the layout changes */
+/* the engine, its pictures (each when its cell comes near), and its place when the layout changes. The room for the buttons of the live cat is there from the start: an address further down the page then lands where it should */
 const place=(i,r)=>{W[i]=r[2];return[.5,+(cells[i].dataset.hold||.5),0]},fit=()=>{if(engine()){S.measure();cells.forEach((c,i)=>{if(!used[i]&&Math.abs(P[i]-rest(i))>1e-4)S.E.rest(i,rest(i))})}else cells.forEach((c,i)=>{W[i]=c.clientWidth;if(!used[i])P[i]=rest(i);signs(i)})};
-fit();if(!/[?&]plain/.test(location.search))stage({canvas:$('#stage'),wasm:root.dataset.wasm,cells,place,moved,ready:i=>cells[i].classList.add('on'),gone:()=>{root.classList.remove('engine');$('#turn').classList.remove('alive');cells.forEach((c,i)=>{c.classList.remove('on');c.style.setProperty('--p',P[i]*100+'%')})}}).then(s=>{if(!s)return;S=s;root.classList.add('engine');cells.forEach((c,i)=>used[i]?s.E.mark(i,P[i],0):s.E.rest(i,rest(i)));
-const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);const i=cells.indexOf(e.target);all('img',e.target).forEach(g=>{const k=g.className==='was'?0:1;s.picture(i,k,g);g.addEventListener('load',()=>s.picture(i,k,g))})}),{rootMargin:'100%'});cells.forEach(c=>near.observe(c))});
+fit();let up=Promise.resolve(null);if(!/[?&]plain/.test(location.search)){root.classList.add('engine');up=stage({canvas:$('#stage'),wasm:root.dataset.wasm,cells,place,moved,ready:i=>cells[i].classList.add('on'),gone:()=>{root.classList.remove('engine');$('#turn').classList.remove('alive');cells.forEach((c,i)=>{c.classList.remove('on');c.style.setProperty('--p',P[i]*100+'%')});grasp()}}).then(s=>{if(!s){root.classList.remove('engine');return null}S=s;cells.forEach((c,i)=>used[i]?s.E.mark(i,P[i],0):s.E.rest(i,rest(i)));
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);const i=cells.indexOf(e.target);all('img',e.target).forEach(g=>{const k=g.className==='was'?0:1;s.picture(i,k,g);g.addEventListener('load',()=>s.picture(i,k,g))})}),{rootMargin:'100%'});cells.forEach(c=>near.observe(c));return s})}
 new ResizeObserver(fit).observe(document.body);addEventListener('resize',fit);
 /* one loop for everything, and the number of its turns in a second */
 {const f=$('.fps'),b=$('b',f),box=$('.more-fps'),say=(k,v)=>$('[data-k='+k+']',box).textContent=v,D=[];let sum=0,last=0,told=0,slow=[];
-(function loop(t){const d=t-last;last=t;if(d>0&&d<1000){D.push(d);sum+=d;while(sum>1000&&D.length>2)sum-=D.shift();if(d>25)slow.push([t,d])}if(S){const f=S.frame(t);if(f&48)live(f)}
+(function loop(t){const d=t-last;last=t;if(d>0&&d<1000){D.push(d);sum+=d;while(sum>1000&&D.length>2)sum-=D.shift();if(d>25)slow.push([t,d])}if(S){const f=S.frame(t);if(f&52)live(f)}
 if(t-told>400&&D.length>9){told=t;const n=Math.round(1000*D.length/sum);b.textContent=n;while(slow.length&&t-slow[0][0]>5000)slow.shift();if(!box.hidden){say('slow',slow.length?Math.round(Math.max(...slow.map(x=>x[1])))+' ms':'ไม่มี');say('draw',engine()?S.busy.toFixed(2)+' ms':'-');say('fur',engine()&&S.cat.awake?S.E.cat_shells()+' ชั้น':'-');say('size',engine()?(S.pixels/1e6).toFixed(1)+' ล้านจุด':'ภาพธรรมดา')}}requestAnimationFrame(loop)})(performance.now());
 f.addEventListener('click',()=>{box.hidden=!box.hidden;f.setAttribute('aria-expanded',!box.hidden)})}
 /* the live cat. She comes by herself when somebody with a mouse stands before her room, on a phone when she is called. Version one follows her */
-{const home=$('#turn'),c=$('.turn'),n=cells.indexOf(c),call=$('.wake',c),acts=$('.acts'),round=$('.round',c),hands=new Map(),VIEW=[[.95,.12,122],[.38,.07,42],[.95,1.2,122]],ready=()=>engine()&&home.classList.contains('alive');let begun=null,older=null,gap=0;
-const press=(k,v)=>all('[data-g='+k+'] button',acts).forEach(b=>b.setAttribute('aria-pressed',+b.value===v)),old=()=>older||=S.cat.old().catch(()=>{older=null}),wake=()=>begun||=(async()=>{call.disabled=true;call.textContent='กำลังโหลด';try{await S.cat.wake(n,'turn/',calm)}catch(e){begun=null;call.disabled=false;call.textContent='โหลดไม่สำเร็จ กดอีกครั้ง'}})();
-live=f=>{if(f&32){if(document.activeElement===call)$('button',acts).focus();home.classList.add('alive');if(matchMedia('(pointer:fine)').matches)setTimeout(()=>engine()&&old(),700)}if(f&16)press('act',S.E.cat_does())};
-call.addEventListener('click',wake);let stay=0;if(matchMedia('(pointer:fine)').matches&&!navigator.connection?.saveData)new IntersectionObserver(e=>{clearTimeout(stay);if(e.at(-1).isIntersecting)stay=setTimeout(()=>engine()&&wake(),250)},{threshold:.5}).observe(c);
-acts.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!engine())return;const g=b.parentNode.dataset.g,v=+b.value;if(g!=='view')press(g,v);await wake();if(!begun||!engine()){press('act',0);press('coat',0);return}
+{const home=$('#turn'),c=$('.turn'),n=cells.indexOf(c),call=$('.wake',c),acts=$('.acts'),round=$('.round',c),one=$('b.l',c),hands=new Map(),VIEW=[[.95,.12,122],[.38,.07,42],[.95,1.2,122]],ready=()=>engine()&&home.classList.contains('alive');let begun=null,older=null,gap=0,first=null;
+const press=(k,v)=>all('[data-g='+k+'] button',acts).forEach(b=>b.setAttribute('aria-pressed',+b.value===v)),old=()=>older||=(async()=>{one.textContent='กำลังโหลดรุ่น 1';try{await S.cat.old();one.textContent='รุ่น 1'}catch(e){one.textContent='รุ่น 1 โหลดไม่สำเร็จ';older=null}})(),
+wake=()=>begun||=(async()=>{call.setAttribute('aria-disabled','true');call.textContent='กำลังโหลด';try{if(!await up)throw 0;await S.cat.wake(n,root.dataset.cat,calm)}catch(e){begun=null;call.removeAttribute('aria-disabled');call.textContent='โหลดไม่สำเร็จ กดอีกครั้ง'}})();
+live=f=>{if(f&32){if(document.activeElement===call)$('button',acts).focus({preventScroll:!call.matches(':focus-visible')});home.classList.add('alive');if(!navigator.connection?.saveData)setTimeout(()=>engine()&&old(),700)}if(f&16)press('act',S.E.cat_does());if(ready()&&P[n]>rest(n)+.01)old()};
+call.addEventListener('click',wake);let stay=0;if(matchMedia('(pointer:fine)').matches&&!navigator.connection?.saveData)new IntersectionObserver(e=>{clearTimeout(stay);if(e.at(-1).isIntersecting)stay=setTimeout(()=>up.then(()=>engine()&&wake()),250)},{threshold:.5}).observe(c);
+acts.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentNode.dataset.g,v=+b.value;if(g!=='view')press(g,v);await wake();if(!begun||!engine()){press('act',0);press('coat',0);return}
 if(g==='coat')S.E.cat_coat(v);else if(g==='view')S.E.cat_look(...VIEW[v]);else{b.classList.add('busy');try{await S.cat.act(v)}catch(e){if(engine()&&S.E.cat_does()===v){S.E.cat_act(0);press('act',0)}}b.classList.remove('busy')}});
-/* beside the line a hand turns her, two fingers bring her nearer. On a phone a finger that goes up or down still scrolls the page */
-const by=x=>{const r=c.getBoundingClientRect();return Math.abs(x-r.left-P[n]*r.width)},stop=(e,f)=>c.addEventListener(e,f,true);
-stop('pointerdown',e=>{const t=e.pointerType==='touch';if(!ready()||e.button||!hands.size&&by(e.clientX)<(t?34:26))return;e.stopImmediatePropagation();untip();wait();hands.set(e.pointerId,{x:e.clientX,y:e.clientY,go:!t});c.setPointerCapture(e.pointerId);gap=0;S.E.cat_hold(1);c.classList.add('turning')});
-stop('pointermove',e=>{const h=hands.get(e.pointerId);if(!h){if(e.pointerType==='mouse'&&!e.buttons)c.classList.toggle('line',by(e.clientX)<26);return}e.stopImmediatePropagation();if(!engine())return;const x=e.clientX-h.x,y=e.clientY-h.y;if(!h.go&&Math.abs(x)<6&&hands.size<2)return;h.go=true;h.x=e.clientX;h.y=e.clientY;
+/* beside the line a hand turns her, two fingers bring her nearer. On a phone a finger that goes up or down still scrolls the page. While she is held the page stands still, as with the lines */
+const by=x=>{const r=c.getBoundingClientRect();return Math.abs(x-r.left-P[n]*r.width)},stop=(e,f)=>c.addEventListener(e,f,true),
+free=()=>{hands.clear();first=null;gap=0;wait();c.classList.remove('turning');if(engine())S.E.cat_hold(0);hand.leave('cat')},away=e=>{if(first?.id===e.pointerId)first=null;if(!hands.delete(e.pointerId))return;e.stopImmediatePropagation();gap=0;if(!hands.size)free()};
+/* a finger near the line has the line; when a second one comes, both are for her */
+stop('pointerdown',e=>{const t=e.pointerType==='touch';if(!ready()||e.button||e.ctrlKey)return;if(first){const f=first;c.dispatchEvent(new PointerEvent('pointercancel',{pointerId:f.id}));first=null;hands.set(f.id,{x:f.x,y:f.y,go:true})}else if(!hands.size&&by(e.clientX)<(t?34:26)){if(t)first={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+e.stopImmediatePropagation();untip();wait();hands.set(e.pointerId,{x:e.clientX,y:e.clientY,go:!t});c.setPointerCapture(e.pointerId);gap=0;S.E.cat_hold(1);c.classList.add('turning');if(!t||hands.size>1)hand.take('cat',free)});
+stop('pointermove',e=>{if(first?.id===e.pointerId){first.x=e.clientX;first.y=e.clientY}const h=hands.get(e.pointerId);if(!h){if(e.pointerType==='mouse'&&!e.buttons)c.classList.toggle('line',by(e.clientX)<26);return}if(e.pointerType!=='touch'&&!e.buttons)return away(e);e.stopImmediatePropagation();if(!engine())return;const x=e.clientX-h.x,y=e.clientY-h.y;
+if(!h.go){if(hands.size<2&&(Math.abs(x)<6||Math.abs(x)<Math.abs(y)))return;h.go=true;hand.take('cat',free)}h.x=e.clientX;h.y=e.clientY;
 if(hands.size<2)S.E.cat_turn(x,y);else{const[a,b]=[...hands.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(gap)S.E.cat_zoom(gap/d);gap=d}});
-for(const k of['pointerup','pointercancel'])stop(k,e=>{if(!hands.delete(e.pointerId))return;e.stopImmediatePropagation();gap=0;if(!hands.size){wait();c.classList.remove('turning');if(engine())S.E.cat_hold(0)}});
-c.addEventListener('wheel',e=>{if(!e.ctrlKey||!ready())return;e.preventDefault();S.E.cat_zoom(Math.exp(e.deltaY*.01))},{passive:false});
-round.addEventListener('focus',()=>{if(ready())round.value=Math.round(Math.atan2(Math.sin(S.E.cat_around()),Math.cos(S.E.cat_around()))*180/Math.PI)});round.addEventListener('input',()=>{if(ready())S.E.cat_look(round.value*Math.PI/180,NaN,NaN)});
-/* her older self is fetched when the line is moved for the first time */
-$('input',c).addEventListener('input',()=>ready()&&old());c.addEventListener('pointerup',()=>ready()&&P[n]>rest(n)+.01&&old())}
+stop('pointerup',away);stop('pointercancel',away);stop('lostpointercapture',e=>{if(e.target===c)away(e)});
+c.addEventListener('touchmove',e=>{if(e.cancelable&&(hands.size>1||[...hands.values()].some(h=>h.go)))e.preventDefault()},{passive:false});
+c.addEventListener('wheel',e=>{if(!e.ctrlKey||!ready())return;e.preventDefault();S.E.cat_zoom(Math.exp(Math.max(-25,Math.min(25,e.deltaY))*.01))},{passive:false});
+round.addEventListener('focus',()=>{if(ready())round.value=Math.round(Math.atan2(Math.sin(S.E.cat_around()),Math.cos(S.E.cat_around()))*180/Math.PI)});round.addEventListener('input',()=>{if(ready())S.E.cat_look(round.value*Math.PI/180,NaN,NaN)})}
 /* bones and the light cat open where their pictures were; films play while they are in sight */
 all('.live').forEach(b=>b.addEventListener('click',()=>{const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.dataset.t;f.allow='fullscreen';const d=document.createElement('div');d.className='live';d.style.cssText=b.style.cssText+';cursor:auto';d.append(f);b.replaceWith(d)}));
 {const see=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;if(!calm)v.play().catch(()=>{})}else if(v.src)v.pause()}),{rootMargin:'200px'});all('video').forEach(v=>see.observe(v))}
@@ -373,6 +399,6 @@ const go=y=>{aim=y;seen=performance.now();scrollTo({top:y,behavior:calm?'instant
 addEventListener('scroll',()=>{const t=performance.now();if(t-seen>300||aim!==null&&Math.abs(scrollY-aim)<2)aim=null;seen=t;look()},{passive:true});addEventListener('scrollend',()=>{aim=null;look()});for(const n of['wheel','touchstart'])addEventListener(n,e=>{if(!rail.contains(e.target))aim=null},{passive:true});
 new ResizeObserver(read).observe(document.body);addEventListener('resize',read);read();
 up.addEventListener('click',()=>{const y=at(),i=T.findLastIndex(t=>t<y-8);if(i>=0)go(T[i])});down.addEventListener('click',()=>{const y=at(),i=T.findIndex(t=>t>y+8);go(y>=most-4||i<0?0:T[i])});
-const open=o=>{rail.classList.toggle('open',o);now.setAttribute('aria-expanded',o)};now.addEventListener('click',()=>open(!rail.classList.contains('open')));links.forEach(a=>a.addEventListener('click',()=>open(false)));
+const open=o=>{rail.classList.toggle('open',o);now.setAttribute('aria-expanded',o)};now.addEventListener('click',()=>open(!rail.classList.contains('open')));links.forEach(a=>a.addEventListener('click',()=>{open(false);const j=stops.indexOf($(a.hash));if(j>=0){aim=T[j];seen=performance.now();look()}}));
 document.addEventListener('click',e=>{if(!rail.contains(e.target))open(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rail.classList.contains('open')){open(false);now.focus()}})}
 </script></html>
