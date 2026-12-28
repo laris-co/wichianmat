@@ -26,7 +26,7 @@ p{margin:0 0 20px;max-width:60ch}
 header.slide{position:relative;display:block;overflow:hidden;height:100svh;padding:0}
 header picture{display:contents}
 header img{width:100%;height:100%;object-fit:cover;object-position:64% 40%}
-header .t{position:absolute;left:max(24px,6vw);bottom:max(28px,9vh)}
+header .t{position:absolute;left:max(24px,calc(50% - 616px));bottom:max(28px,9vh)}
 header .t p{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.6;max-width:25ch}
 /* the rail on the right: where you are, and the way down */
 .rail{position:fixed;z-index:9;right:16px;top:50%;transform:translateY(-50%);padding:4px;border-radius:22px;background:var(--rail);color:var(--pale);font-size:14px;line-height:1.3;box-shadow:0 0 0 1px rgba(239,231,218,.18),0 6px 20px rgba(28,20,15,.2)}
@@ -36,8 +36,8 @@ header .t p{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.6;max-width:
 .rail li a{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:32px;padding:0 12px 0 16px;border-radius:16px;text-decoration:none;white-space:nowrap}
 .rail li a::after{content:"";position:relative;z-index:1;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #a9b3ae;background:var(--rail);transform:scale(.84)}
 .rail li a.past::after{border-color:var(--pale);background:var(--pale)}
-.rail li a[aria-current]{font-weight:600}
-.rail li a[aria-current]::after{border-color:#a6d4f7;background:#a6d4f7;transform:scale(1.15)}
+.rail li a.here{font-weight:600}
+.rail li a.here::after{border-color:#a6d4f7;background:#a6d4f7;transform:scale(1.15)}
 .rail li a:hover,.rail .go:hover,.rail .now:hover{background:#36494e}
 .rail a:focus-visible,.rail button:focus-visible{outline-offset:-3px;border-radius:16px}
 .rail .go{display:grid;place-items:center;height:34px;border-radius:18px}
@@ -127,9 +127,9 @@ figcaption{margin-top:6px;color:var(--soft)}
 /* a tall window (a screen that stands upright): one slide would be half empty, so a whole group is one */
 @media(min-height:1500px) and (min-width:861px){.page{display:grid;align-content:space-evenly;gap:40px 0;min-height:100svh;padding:36px 0;scroll-snap-align:start;scroll-snap-stop:always}.page>*{min-width:0}
 .page .slide{min-height:0;padding:0;scroll-snap-align:none}#turn .live{width:min(100%,48svh)}#face{width:100%;height:auto;aspect-ratio:var(--a);max-height:42svh}.page.night{align-content:center;gap:14px}}
-@media(max-aspect-ratio:1/1){header{height:100svh}header img{object-position:50% 30%}header .t{left:24px;right:24px;top:7svh;bottom:auto}}
+@media(max-aspect-ratio:1/1){header{height:100svh}header img{object-position:50% 30%}header .t{right:24px;top:7svh;bottom:auto}}
 @media(max-width:860px){.num{grid-template-columns:repeat(2,minmax(0,1fr))}.why,.step,.two,.take{grid-template-columns:1fr}.take .part+.part{margin-top:36px}.with{grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px}}
-@media(max-width:640px){.slide{padding:24px 0 76px}.in{padding:0 16px}
+@media(max-width:640px){.slide{padding:24px 0 76px}.in{padding:0 16px}header .t{left:16px}
 .parts{display:block;min-height:0;padding:0;scroll-snap-align:none}
 .part{display:grid;align-content:center;min-height:100svh;padding:24px 0 76px;scroll-snap-align:start;scroll-snap-stop:always}
 #body .part+.part,.take .part+.part{margin-top:0}
@@ -144,7 +144,9 @@ figcaption{margin-top:6px;color:var(--soft)}
 .rowc{flex-direction:column}.rowc>*{flex:none}.half .rowc>*{height:min(100vw,calc((100svh - 114px)/2))}
 #body .in{--w:100%}#body .rowc>*{height:auto;aspect-ratio:var(--a);width:min(100%,calc((100svh - 236px)/2*var(--a)))}#body .part+.part .rowc>*{width:min(100%,calc((100svh - 114px)/2*var(--a)))}
 .cmp i{bottom:10px}.cmp b{bottom:17px}.num{gap:34px 20px;margin:0}.num dd{font-size:24px}
-.books a{grid-template-columns:104px minmax(0,1fr)}.with img{width:min(100%,132px);border-radius:20px}}
+.step{padding:12px 0 14px}.step li,.step p{font-size:16px;line-height:1.55}.books a{grid-template-columns:104px minmax(0,1fr)}.with img{width:min(100%,132px);border-radius:20px}}
+/* the narrowest phones: still four kittens in the first row, two cats in the second */
+@media(max-width:380px){.each{gap:18px 0;font-size:15px}.each small{font-size:14px}.each li{min-width:64px}.step li,.step p{font-size:15px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.rail{display:none}.page,.slide,.part{min-height:0}}
 </style>
@@ -153,7 +155,7 @@ figcaption{margin-top:6px;color:var(--soft)}
 <nav class="rail" aria-label="ส่วนต่าง ๆ ของหน้านี้"><a class="go up" href="#top" aria-label="หน้าก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a><ol id="rail-list"><li><a href="#films">วิดีโอ</a></li><li><a href="#kittens">ลูกแมว</a></li><li><a href="#cool">สีขน</a></li><li><a href="#turn">หมุนดู</a></li><li><a href="#compare">เทียบรุ่น</a></li><li><a href="#free">เอาไปใช้</a></li><li><a href="#history">History</a></li><li><a href="#with">ร่วมทำกับ</a></li></ol><button class="now" type="button" aria-expanded="false" aria-controls="rail-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>สารบัญ</button><a class="go down" href="#films" aria-label="หน้าถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></nav>
 <main>
 <div class="page">
-<section class="slide" id="films"><div class="in"><h2>เดิน</h2><div class="big"><div><video data-src="two/walk.mp4" poster="two/walk.jpg" width="1600" height="1100" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศรุ่น 2 เดิน"></video><p><span class="v">รุ่น 2</span>ก้าวละ 40 ซม.</p></div></div></div></section>
+<section class="slide" id="films"><div class="in"><h2>เดิน</h2><div class="big"><div><video data-src="two/walk.mp4" poster="two/walk.jpg" width="1600" height="1100" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศรุ่น 2 เดิน แล้วหันมามองกล้อง"></video><p><span class="v">รุ่น 2</span>เดินแล้วหันมามอง ก้าวละ 40 ซม.</p></div></div></div></section>
 <section class="slide" id="more"><div class="in"><h2>วิ่ง กระโดด และข้างในตัว</h2><div class="mosaic"><div><video data-src="walk-layers.mp4" poster="film/walk-layers.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมวเดิน ขนเปิดออกเป็นกล้ามเนื้อแล้วเป็นกระดูก"></video><p><span class="v">รุ่น 1</span>ขน กล้ามเนื้อ กระดูก ในการเดินรอบเดียว</p></div><div><video data-src="run.mp4" poster="film/run.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศวิ่ง"></video><p><span class="v">รุ่น 1</span>วิ่ง แล้วช้าลงสี่เท่า</p></div><div><video data-src="jump.mp4" poster="film/jump.jpg" width="1280" height="880" muted loop playsinline controls preload="none" aria-label="แมววิเชียรมาศกระโดด"></video><p><span class="v">รุ่น 1</span>กระโดด สูงราว 20 ซม.</p></div></div></div></section>
 </div>
 <div class="page">
@@ -189,7 +191,7 @@ figcaption{margin-top:6px;color:var(--soft)}
 </div>
 <div class="page">
 <section class="slide" id="history"><div class="in"><h2>History</h2>
-<article class="step"><div><time datetime="2026-12-28">28 ธันวาคม 2026</time><h3>รุ่น 2: หน้าไทย และลูกแมว</h3></div><ul><li>รุ่น 1 ใช้กะโหลกยาวของแมวสยามสายประกวด ตัวเลขถูก แต่คนละแบบกับวิเชียรมาศไทย</li><li>วัดหน้าใหม่จากจุดบนรูปแมวไทย 13 รูป ปากเดิมเป็นก้อนวางบนหน้า ตอนนี้โตออกมาจากแก้ม</li><li>หน้าเดิมดูดุเพราะช่องตาเตี้ย ตอนนี้ใช้ขอบตาที่วัดจากตาแมวจริงเก้าดวง</li><li>ลูกแมวแต่ละส่วนย่อตามขนาดที่วัดจากลูกแมวจริง ความเย็นของผิวบอกว่าตรงไหนเข้มก่อน</li></ul></article>
+<article class="step"><div><time datetime="2026-12-28">28 ธันวาคม 2026</time><h3>รุ่น 2: หน้าไทย และลูกแมว</h3></div><ul><li>รุ่น 1 ใช้กะโหลกยาวของแมวสยามสายประกวด คนละแบบกับวิเชียรมาศไทย</li><li>วัดหน้าใหม่จากรูปแมวไทย 13 รูป และขอบตาแมวจริงเก้าดวง ปากไม่เป็นก้อนนูนแล้ว</li><li>ลูกแมวย่อตามขนาดที่วัดจากลูกแมวจริง และเข้มตรงที่ผิวเย็นก่อน</li></ul></article>
 <article class="step" id="v1"><div><time datetime="2026-12-27">27 ธันวาคม 2026</time><h3>รุ่น 1: แมวทั้งตัว</h3></div><div><p>กระดูก กล้ามเนื้อ ขน และการเดิน แต้มสีสี่แบบ</p><img src="four-colours.jpg" width="2000" height="640" loading="lazy" alt="แต้มสีซีล ช็อกโกแลต บลู และไลแลค"></div></article></div></section>
 <section class="slide" id="with"><div class="in"><h2>ร่วมทำกับ</h2><ul class="with"><li><a href="https://github.com/ARRA-01"><img src="partners/ar-ra-01.png" width="176" height="176" loading="lazy" alt=""><span><b>AR-RA 01</b><u>GitHub</u></span></a></li><li><a href="https://laris.co/"><img src="partners/laris-labs.png" width="176" height="176" loading="lazy" alt=""><span><b>Laris Labs</b><u>laris.co</u></span></a></li><li><a href="https://catlab.space/"><img src="partners/cat-lab.png" width="176" height="176" loading="lazy" alt=""><span><b>Cat Lab</b><u>catlab.space</u></span></a></li><li><a href="https://www.google.com/maps/search/?api=1&amp;query=13.75883%2C100.51503"><img src="partners/phone-booth.png" width="176" height="176" loading="lazy" alt=""><span><b>Phone Booth</b><u>แผนที่ร้าน</u></span></a></li></ul>
 <p class="fine">ชื่อและโลโก้เป็นของเจ้าของแต่ละราย</p></div></section>
@@ -208,15 +210,19 @@ document.querySelectorAll('.live').forEach(b=>b.addEventListener('click',()=>{co
 const see=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;if(!calm)v.play().catch(()=>{})}else if(v.src)v.pause()}),{rootMargin:'200px'});document.querySelectorAll('video').forEach(v=>see.observe(v));
 {const rail=document.querySelector('.rail'),links=[...rail.querySelectorAll('ol a')],parts=links.map(a=>document.querySelector(a.hash)),up=rail.querySelector('.up'),down=rail.querySelector('.down'),now=rail.querySelector('.now'),last=links.length-1;
 /* pages: where they begin, how much of this one is still hidden, and turning one */
-const pages=()=>[...document.querySelectorAll('.page,.slide,.part')].filter(e=>getComputedStyle(e).scrollSnapAlign.includes('start')).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top+scrollY),Math.round(r.bottom+scrollY)]});
+const pages=()=>[...document.querySelectorAll('.page,.slide,.part')].filter(e=>getComputedStyle(e).scrollSnapAlign.includes('start')).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top+scrollY),Math.round(r.bottom+scrollY),e.matches('.page')?e.querySelector('.slide'):e]});
 let aim=0,till=0;const at=()=>performance.now()<till?aim:Math.round(scrollY),here=(P,y)=>P.findLast(p=>p[0]<=y+8)||P[0];
 const hidden=d=>{const y=at(),p=here(pages(),y);return d>0?p[1]-y-innerHeight:y-p[0]};
-const go=y=>{aim=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));till=performance.now()+800;scrollTo({top:aim,behavior:calm?'instant':'smooth'})};
+const go=(y,now)=>{aim=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));till=performance.now()+800;scrollTo({top:aim,behavior:now||calm?'instant':'smooth'})};
 const turn=d=>{const P=pages(),y=at(),h=hidden(d);if(h>8)return go(y+d*Math.min(h,innerHeight*.85));const n=d>0?P.find(p=>p[0]>y+8):P.findLast(p=>p[0]<y-8);if(n)go(d>0?n[0]:Math.max(n[0],n[1]-innerHeight))};
-let k=-2;const look=()=>{let i=-1;parts.forEach((p,j)=>{if(p.getBoundingClientRect().top<=Math.min(340,innerHeight*.4))i=j});const end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;if(end)i=last;down.classList.toggle('end',end);down.setAttribute('aria-label',end?'กลับขึ้นบนสุด':'หน้าถัดไป');if(i===k)return;k=i;
-links.forEach((a,j)=>{a.classList.toggle('past',j<i);j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});rail.style.setProperty('--at',Math.max(0,i)/last)};
+let k='';const look=()=>{const p=here(pages(),scrollY+innerHeight*.4),T=parts.map(e=>e.getBoundingClientRect().top+scrollY),upto=y=>T.findLastIndex(t=>t<=y),end=scrollY+innerHeight>=document.documentElement.scrollHeight-4,a=parts.findLastIndex(q=>q===p[2]||q.compareDocumentPosition(p[2])&4),b=end?last:Math.max(a,upto(p[1]-60));
+down.classList.toggle('end',end);down.setAttribute('aria-label',end?'กลับขึ้นบนสุด':'หน้าถัดไป');if(k===a+' '+b)return;k=a+' '+b;
+links.forEach((l,j)=>{l.classList.toggle('past',j<a);l.classList.toggle('here',j>=a&&j<=b);j===Math.max(a,0)&&b>=0?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});rail.style.setProperty('--at',Math.max(0,b)/last)};
 addEventListener('scroll',look,{passive:true});addEventListener('resize',look);look();
 up.addEventListener('click',e=>{e.preventDefault();turn(-1)});down.addEventListener('click',e=>{e.preventDefault();down.classList.contains('end')?go(0):turn(1)});
+/* an address such as #game leads to the page it stands on: the browser alone stops at the nearer one, which may be the next */
+const to=(h,now)=>{const e=h.length>1&&document.getElementById(h.slice(1));if(!e)return;const y=e.getBoundingClientRect().top+scrollY,p=here(pages(),y);go(Math.max(p[0],Math.min(y,p[1]-innerHeight)),now)};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.defaultPrevented)setTimeout(()=>to(a.hash))});addEventListener('load',()=>requestAnimationFrame(()=>to(location.hash,true)));
 /* one notch of the wheel or one swipe on a trackpad turns one page: the browser alone falls back to the same page after one notch.
    A swipe runs out slowly, so a new one is one that comes after a pause or grows again. In a page taller than the window the wheel scrolls as always. */
 let sizes=[],before=0,rest=0,inside=false;const mean=n=>{const a=sizes.slice(-n);return a.reduce((s,x)=>s+x,0)/a.length},slides=matchMedia('(min-height:560px)');
