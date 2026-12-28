@@ -80,7 +80,7 @@ def frame(f):
     g = (f - G.PERIOD*2)/G.PERIOD
     bk = 0. if not BL else float(np.interp(g, [.08, .34, .50, .90], [0, 1, 1, 0]))
     bk = bk*bk*(3 - 2*bk)  # a slow blink inside one stride
-    k = np.clip((f - G.PERIOD - 2)/20, 0, 1)
+    k = np.clip((f - G.PERIOD - 2)/20, 0, 1)*(1 - np.clip((f - G.PERIOD*3 - 2)/20, 0, 1))  # to the camera, and from frame 78 on back ahead: the film can go round
     YAW = math.radians(32)*k*k*(3 - 2*k) if LOOK else 0.
     q = w['body']
     V_ = G.move(lids(Z['v'], q['r'], bk), q['r'], q['i'], q['w'], q['u'], f)
